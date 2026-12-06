@@ -1,0 +1,11 @@
+Z11 — DENEY TANIMI VE BEKLEYEN DURUM
+
+Kaynak: Proje-Odevi (7).pdf, Adım 14 (PDF s. 15–16), Z11 bileşeni (PDF s. 20). Başlangıç kiti README.md s. 26–27 ayrıca tek Kafka düğümü / tek kopya sadeleştirmesinin Z11'de tartışılmasını ister.
+
+Yönergedeki yükümlülükler:
+1. Sistemin en az üç kırılma noktasını tabloya yazın.
+2. En az bir kırılma noktasını gerçekten deneyin. Örnekler: Kafka'yı durdurup üretici ve akış işinin tepkisini gözlemek; S3'ü durdurup batch yazımını gözlemek; üretici hızını senaryo kartındaki tepe yüke çıkarmak; geç veri oranını artırmak.
+3. Her deneyde ne gözlendiğini (hata iletisi, gecikme, eksik sonuç), bunun nasıl fark edildiğini ve gerçek sistemde ne yapılacağını yazın.
+4. Deney kanıtını kanit/kirilma-deneyi.* içinde saklayın.
+
+DURUM: PENDING — bu çalışma sırasında Z11 çalıştırılmadı ve servis durdurulmadı. Mevcut Docker API'ye erişilemedi. Sonraki uygun deney, önce servislerin ve veri hedeflerinin durumunu kaydedip, yalnızca izole/test girdisiyle yapılmalı; üretici hız artırma testi gerçek üretilmiş batch girdisini değiştirmemeli.

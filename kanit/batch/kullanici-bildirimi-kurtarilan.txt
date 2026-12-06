@@ -1,0 +1,9 @@
+KAYNAK NOTU — KURTARILAN BATCH ÖLÇÜMLERİ
+
+Bu belge ham Spark terminal günlüğü değildir. 2026-12-06 tarihli referans sohbetinde kullanıcının doğrudan raporladığı değerlerdir; ekran görüntüsü, explain çıktısı veya eksik ham stdout/stderr burada yeniden oluşturulmamıştır.
+
+Her iki çalıştırma için raporlanan: ham 2.000.000; doğrulama öncesi geçerli 1.995.931; karantina 4.069; çıkarılan geçerli tekrar 4.105; tekilleştirilmiş/Silver 1.991.826; Gold 123.477. Karantina nedenleri: tur 710, urun_id 696, siparis_id 689, adet 688, birim_fiyat 658, magaza_id 628.
+
+İlk süre 41,5 s; ikinci süre 49,5 s. Her iki çalıştırmada Gold toplamları: 1.991.826 olay; 5.377.427 satış adedi; 238.548 iade adedi; 13.085.444 stok girişi adedi; brüt satış 5.656.951.546,79. Ürün bazlı stok: açılış 59.670, kapanış 8.006.235, negatif kapanışlı bir ürün (ürün 435: -35). Mağaza bazında mutabakat yapılmadığı da aynı mesajda belirtilmiştir.
+
+Kullanıcı, ikinci çalışmada aynı sayıları ve Silver/Gold/karantina Delta tablolarının version 0'dan 1'e ilerlediğini bildirdi. Konuşma mesaj kimliği: f4d1cedb-958e-42e2-9d65-23364a673560.
