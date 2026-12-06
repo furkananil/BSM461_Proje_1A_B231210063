@@ -1,27 +1,30 @@
 # -*- coding: utf-8 -*-
-"""AKIŞ HATTI İSKELETİ — Kafka → Spark Structured Streaming → pencereli sayım → çıktı.
+"""Kafka akışını konsola, pencere çıktısına veya kayıpsız Bronze arşivine yazar.
 
-Çalıştırma (iki ayrı terminalde):
-  1) docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon iot --hiz 50
-  2) docker compose exec spark spark-submit is/akis_iskelet.py --sablon iot
-
-Varsayılan hâliyle her 1 dakikalık pencerede anahtar başına olay sayısını konsola yazar.
-"TODO" yerlerini doldurmanız ve kararlarınızı raporda gerekçelendirmeniz beklenir.
-Bağlantılı haftalar: H3 (idempotentlik) · H10 (Kafka, ofset, teslim) · H11 (pencere, watermark, garanti)
+Satış Bronze arşivi ham Kafka payload'ını ve kaynak metaverisini saklar; pencere
+hesaplamasına bağlı değildir ve ortak Silver/Gold tablolarına yazmaz.
 """
 import argparse
 from pyspark.sql import SparkSession, functions as F, types as T
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--sablon", required=True, choices=["log", "satis", "iot", "haber"])
-ap.add_argument("--cikti", default="konsol", choices=["konsol", "s3"],
-                help="konsol: ekrana yaz · s3: Parquet olarak s3a://islenmis/akis/<sablon>/")
+ap.add_argument("--cikti", default="konsol", choices=["konsol", "s3", "bronze"],
+                help="konsol: pencere sayımı · s3: pencere Parquet · bronze: ham Kafka arşivi")
+ap.add_argument("--konu", default=None, help="Kafka konusu (varsayılan şablona göre)")
+ap.add_argument("--starting-offsets", default="latest", choices=["latest", "earliest"],
+                help="checkpoint yokken başlangıç ofseti; yeniden başlatmada checkpoint kullanılır")
+ap.add_argument("--bronze-yolu", default=None, help="Bronze Parquet yolu (varsayılan şablona göre)")
+ap.add_argument("--checkpoint-yolu", default=None, help="akış checkpoint yolu (Bronze'dan ayrı)")
+ap.add_argument("--tek-sefer", action="store_true",
+                help="mevcut Kafka verisini availableNow ile işle ve çık (doğrulama için)")
 a = ap.parse_args()
 
 KONU = {"log": "web-loglari", "satis": "satislar", "iot": "sensorler", "haber": "haberler"}[a.sablon]
 ANAHTAR = {"log": "ip", "satis": "urun_id", "iot": "sensor_id", "haber": "kaynak"}[a.sablon]
+KONU = a.konu or KONU
 
-# Şablonların alanları — TODO: kullanacağınız alanları ekleyin/çıkarın
+# Şablonların alanları — Bronze yolu bu şemayı kullanmaz; raw_value baytları aynen korunur.
 SEMA = {
     "log":   "olay_zamani STRING, ip STRING, yontem STRING, yol STRING, durum INT, bayt LONG, sure_ms DOUBLE, ajan STRING",
     "satis": "olay_zamani STRING, siparis_id STRING, magaza_id INT, urun_id INT, adet INT, birim_fiyat DOUBLE, tur STRING",
@@ -32,41 +35,62 @@ SEMA = {
 spark = SparkSession.builder.appName(f"akis-{a.sablon}").getOrCreate()
 spark.sparkContext.setLogLevel("WARN")
 
-# ── 1. Kafka'dan oku ───────────────────────────────────────────────────────
-# TODO (H10): startingOffsets "latest" mi "earliest" mi? İş yeniden başlarsa nereden devam eder?
+# Kafka'daki orijinal kayıt ve broker metaverisi. Bronze yazımı JSON parse etmez,
+# filtrelemez veya tekilleştirmez; tekrarlar da ayrı Kafka ofsetleri olarak arşivlenir.
 ham = (spark.readStream.format("kafka")
        .option("kafka.bootstrap.servers", "kafka:29092")
        .option("subscribe", KONU)
-       .option("startingOffsets", "latest")
+       .option("startingOffsets", a.starting_offsets)
        .load())
 
-olaylar = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"),
-                      F.col("timestamp").alias("islem_zamani"))     # Kafka'ya ulaştığı an
-              .select("o.*", "islem_zamani")
-              .withColumn("olay_zamani", F.to_timestamp("olay_zamani")))   # olayın gerçekte olduğu an
+if a.cikti == "bronze":
+    varsayilan_yollar = {
+        "satis": ("s3a://islenmis/bronze_akis/satis/", "s3a://islenmis/_checkpoint/satis/"),
+        "log": ("s3a://islenmis/bronze_akis/log/", "s3a://islenmis/_checkpoint/log/"),
+        "iot": ("s3a://islenmis/bronze_akis/iot/", "s3a://islenmis/_checkpoint/iot/"),
+        "haber": ("s3a://islenmis/bronze_akis/haber/", "s3a://islenmis/_checkpoint/haber/"),
+    }
+    varsayilan_bronze, varsayilan_checkpoint = varsayilan_yollar[a.sablon]
+    bronze_yolu = a.bronze_yolu or varsayilan_bronze
+    checkpoint_yolu = a.checkpoint_yolu or varsayilan_checkpoint
+    if bronze_yolu.rstrip("/") == checkpoint_yolu.rstrip("/"):
+        ap.error("Bronze arşivi ve checkpoint farklı yollar olmalıdır")
 
-# ── 2. Pencere ve watermark ────────────────────────────────────────────────
-# TODO (H11): watermark süresini seçin ve gerekçelendirin. Üretici olayların ~%5'ini 1–10 dakika
-#             GEÇ gönderiyor. 2 dakikalık watermark bunların ne kadarını kaçırır? Ölçün.
-# TODO (H11): pencere türü (sabit / kayan / oturum) ve boyutu sizin sorunuza uygun mu?
-# TODO (H10–H11): üretici bazı olayları İKİ KEZ gönderiyor. Sayımınız bundan etkileniyor mu?
-#                 Nasıl önlersiniz (dropDuplicates + watermark, idempotent yazma)?
-pencereli = (olaylar
-             .withWatermark("olay_zamani", "2 minutes")
-             .groupBy(F.window("olay_zamani", "1 minute"), F.col(ANAHTAR))
-             .agg(F.count("*").alias("olay_sayisi")))
-
-# ── 3. Çıktı ───────────────────────────────────────────────────────────────
-# TODO (H11): "konsol" yalnızca geliştirme içindir. Gerçek çıktınız nereye gidiyor (S3/Delta, ES,
-#             servis deposu)? Teslim garantiniz ne: en az bir kez mi, tam bir kez mi? Neden?
-if a.cikti == "konsol":
-    sorgu = (pencereli.writeStream.outputMode("update").format("console")
-             .option("truncate", False).option("numRows", 20)
-             .trigger(processingTime="10 seconds").start())
+    arsil = ham.select(
+        F.col("value").alias("raw_value"),
+        F.col("value").cast("string").alias("raw_payload"),
+        F.col("key").alias("kafka_key"),
+        F.col("topic").alias("kafka_topic"),
+        F.col("partition").alias("kafka_partition"),
+        F.col("offset").alias("kafka_offset"),
+        F.col("timestamp").alias("kafka_timestamp"),
+        F.col("timestampType").alias("kafka_timestamp_type"),
+        F.current_timestamp().alias("archived_at"),
+    )
+    yazici = (arsil.writeStream.format("parquet").outputMode("append")
+              .option("path", bronze_yolu)
+              .option("checkpointLocation", checkpoint_yolu))
+    sorgu = yazici.trigger(availableNow=True).start() if a.tek_sefer else yazici.trigger(processingTime="30 seconds").start()
+    print(f"Bronze arşivi: {bronze_yolu}")
+    print(f"Checkpoint: {checkpoint_yolu}")
 else:
-    sorgu = (pencereli.writeStream.outputMode("append").format("parquet")
-             .option("path", f"s3a://islenmis/akis/{a.sablon}/")
-             .option("checkpointLocation", f"s3a://islenmis/_checkpoint/{a.sablon}/")   # kalınan yer
-             .trigger(processingTime="30 seconds").start())
+    olaylar = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"),
+                          F.col("timestamp").alias("islem_zamani"))
+               .select("o.*", "islem_zamani")
+               .withColumn("olay_zamani", F.to_timestamp("olay_zamani")))
+    pencereli = (olaylar
+                 .withWatermark("olay_zamani", "2 minutes")
+                 .groupBy(F.window("olay_zamani", "1 minute"), F.col(ANAHTAR))
+                 .agg(F.count("*").alias("olay_sayisi")))
+
+    if a.cikti == "konsol":
+        sorgu = (pencereli.writeStream.outputMode("update").format("console")
+                 .option("truncate", False).option("numRows", 20)
+                 .trigger(processingTime="10 seconds").start())
+    else:
+        sorgu = (pencereli.writeStream.outputMode("append").format("parquet")
+                 .option("path", f"s3a://islenmis/akis/{a.sablon}/")
+                 .option("checkpointLocation", f"s3a://islenmis/_checkpoint/{a.sablon}/")
+                 .trigger(processingTime="30 seconds").start())
 
 sorgu.awaitTermination()

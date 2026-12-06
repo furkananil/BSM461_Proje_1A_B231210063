@@ -198,8 +198,12 @@ Aynı grup kodu her çalıştırmada **aynı** veriyi üretir; ölçümlerinizi 
 ## 5. İşleri çalıştırmak
 
 ```bash
-# Toplu hat (önce toplu veri üretin)
-docker compose exec spark spark-submit is/toplu_is.py --sablon log
+# Toplu üretim ve batch işleme (Şablon 2 / satış)
+docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon satis --toplu 2000000 --gun 14
+docker compose exec spark spark-submit is/toplu_is.py --input toplu
+
+# Akış Bronze arşivini aynı Silver/Gold tablolarına yeniden işleme
+docker compose exec spark spark-submit is/toplu_is.py --input bronze
 
 # Akış hattı (iki ayrı terminal)
 docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon iot --hiz 50
@@ -216,6 +220,32 @@ docker compose --profile servis up -d
 # DuckDB ile S3'teki Parquet'i sorgulamak (araclar kapsayıcısında Python)
 docker compose exec araclar python -c "import duckdb; c=duckdb.connect(); c.execute(\"INSTALL httpfs; LOAD httpfs; SET s3_endpoint='s3:8333'; SET s3_use_ssl=false; SET s3_url_style='path'; SET s3_access_key_id='bsm461'; SET s3_secret_access_key='bsm461-gizli'; SET s3_region='us-east-1'\"); print(c.sql(\"SELECT durum, count(*) FROM 's3://islenmis/log/*/*.parquet' GROUP BY 1 ORDER BY 2 DESC\"))"
 ```
+
+### Satış hattı: üretim kipleri ve ortak tablolar
+
+Toplu (`--toplu`) ve akış üreticisi kipleri **ayrı üretim çalıştırmalarıdır**; aynı üretici çalıştırmasının eşzamanlı kipleri değildir. Toplu üretici `s3://ham/satis/` alanını temizleyip yeniden yazabilir. Akıştan arşivlenen ham olaylar `s3://islenmis/bronze_akis/satis/` altında, checkpoint ise ayrı olarak `s3://islenmis/_checkpoint/satis/` altında tutulmalıdır.
+
+```mermaid
+flowchart LR
+  BP[Sağlanan üretici: --toplu] --> RAW[s3://ham/satis/]
+  SP[Sağlanan üretici: akış] --> K[Kafka satislar]
+  K --> SS[Spark Structured Streaming]
+  SS --> BR[s3://islenmis/bronze_akis/satis/ · ham olay arşivi]
+  SS --> CP[s3://islenmis/_checkpoint/satis/ · checkpoint]
+  RAW --> B[is/toplu_is.py --input toplu]
+  BR --> R[is/toplu_is.py --input bronze]
+  B --> Q[s3://islenmis/karantina/satis/]
+  R --> Q
+  B --> SI[Ortak Silver Delta]
+  R --> SI
+  SI --> GO[Ortak Gold Delta]
+```
+
+Her batch çalıştırması seçilen kaynağı aynı doğrulama, karantina ve tekilleştirme adımlarından geçirir; başarılı çalışmada ortak `s3://tablolar/satis/silver` ve `s3://tablolar/satis/gold` Delta hedeflerini o girdinin tam görüntüsüyle yeniden yazar. Böylece Bronze arşivini seçmek geçmiş akış olaylarının yeniden işlenmesidir. `--input` zorunludur ve yalnızca `toplu` veya `bronze` kabul eder.
+
+**Streaming Bronze:** Satış olaylarının ham Kafka kaydını, `--cikti bronze` seçeneği `s3://islenmis/bronze_akis/satis/` altına Parquet olarak ekler. Payload baytları (`raw_value`) aynen saklanır; çözümlenmiş metin kopyasıyla birlikte topic, partition, offset, Kafka timestamp türü ve arşiv zamanı tutulur. Checkpoint ayrı olarak `s3://islenmis/_checkpoint/satis/` altındadır. Bu akış çıktısı Silver/Gold tablolarına yazmaz. `--cikti s3` seçeneği pencere agregalarını eski `s3://islenmis/akis/<şablon>/` yoluna yazmaya devam eder.
+
+Satış Bronze arşivini çalıştırmak için `docker compose exec spark spark-submit is/akis_iskelet.py --sablon satis --cikti bronze` komutunu kullanın. İlk başlangıçta geçmiş Kafka kayıtlarını da almak isterseniz taze checkpoint ile `--starting-offsets earliest` seçin; normal başlama varsayılanı `latest` değeridir. `--tek-sefer`, mevcut mesajları işleyip çıkan sınırlı doğrulama kipidir. `--konu`, `--bronze-yolu` ve `--checkpoint-yolu` seçenekleri yalıtılmış doğrulama için alternatif topic ve yollar seçmeye imkân verir.
 
 Kendi dosyalarınızı `kit/is/` ya da `kit/` altındaki herhangi bir klasöre koyun; kapsayıcılar `kit/` klasörünü
 `/kit` olarak görür. Bilgisayarınızda düzenlediğiniz dosya anında kapsayıcının içinde de değişir.
