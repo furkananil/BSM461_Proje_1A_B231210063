@@ -1,0 +1,10 @@
+READ-ONLY TARGET AND UI INSPECTION
+Started: 2026-12-07T22:18:33.2316603+03:00
+Command: docker compose exec -T araclar python -c "from ortak import s3; c=s3(); ps=[(\"ham\",\"_dogrulama/\"),(\"islenmis\",\"_dogrulama/\"),(\"tablolar\",\"_dogrulama\")]; [(print(b,p,[(x[\"Key\"],x[\"Size\"]) for x in c.list_objects_v2(Bucket=b,Prefix=p).get(\"Contents\",[])])) for b,p in ps]"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'ortak'
+exit=1
+Command: Invoke-WebRequest http://localhost:4040/api/v1/applications
+UI request error: An error occurred while sending the request.
+Finished: 2026-12-07T22:18:33.7088191+03:00

@@ -1,11 +1,27 @@
-Z11 — DENEY TANIMI VE BEKLEYEN DURUM
+Z11 — KIRILMA NOKTALARI VE DENEY KAYDI
+Tarih: 2026-12-07
+Kaynak: Proje-Odevi (7).pdf, Adım 14 (PDF s. 15–16), Z11 tablosu (PDF s. 20).
 
-Kaynak: Proje-Odevi (7).pdf, Adım 14 (PDF s. 15–16), Z11 bileşeni (PDF s. 20). Başlangıç kiti README.md s. 26–27 ayrıca tek Kafka düğümü / tek kopya sadeleştirmesinin Z11'de tartışılmasını ister.
+Yönerge özeti
+- En az üç kırılma noktası listelenmeli.
+- En az biri gerçekten denenmeli.
+- Her deney için gözlenen belirti, bunu gösterecek ölçüm/günlük ve gerçek sistemde uygulanacak önlem yazılmalı.
+- Deney kanıtı kanit/kirilma-deneyi.* altında saklanmalı.
 
-Yönergedeki yükümlülükler:
-1. Sistemin en az üç kırılma noktasını tabloya yazın.
-2. En az bir kırılma noktasını gerçekten deneyin. Örnekler: Kafka'yı durdurup üretici ve akış işinin tepkisini gözlemek; S3'ü durdurup batch yazımını gözlemek; üretici hızını senaryo kartındaki tepe yüke çıkarmak; geç veri oranını artırmak.
-3. Her deneyde ne gözlendiğini (hata iletisi, gecikme, eksik sonuç), bunun nasıl fark edildiğini ve gerçek sistemde ne yapılacağını yazın.
-4. Deney kanıtını kanit/kirilma-deneyi.* içinde saklayın.
+Kırılma noktaları
+| Nokta | Tetikleyici | Belirti ve tespit | Gerçek sistemde alınacak önlem |
+|---|---|---|---|
+| Tek Kafka düğümü | Broker/container veya makine kapanır | Üretici gönderim hatası/zaman aşımı; tüketici gecikmesi artar. Broker health, üretici logları ve consumer group lag izlenir. | En az üç broker, uygun replication factor ve min.insync.replicas; üreticide sınırlı retry/backoff ve kalıcı kuyruk; alarm. |
+| S3 nesne deposu — DENEY EDİLDİ | S3 servisi kısa süre kapalıyken Spark çıktısı yazılır | Spark `AWSClientIOException` / HTTP isteği hatası verdi. Spark stderr ve S3 health durumundan görüldü. S3 tekrar sağlıklı olunca benzersiz yeni yola yaz/oku başarılı oldu. | S3 sağlık/5xx alarmı; sınırlı backoff ile tekrar deneme; Bronze/checkpoint'ten güvenli yeniden işleme; idempotent/atomik hedef yazımı; üretimde çoklu düğüm ve replikasyon. |
+| Geç olay veya yüksek giriş hızı | Geç olay oranı veya üretici hızı artırılır | Consumer lag ve backlog büyümesi, processing-time gecikmesi, watermark nedeniyle geç olayların düşmesi. Query progress, event-time/watermark ve lag izlenir. | Kapasiteyi yatay artırma, backpressure ve kuyruk sınırları; watermark politikasını açıkça belirleme; ham Bronze'u koruyup yeniden işleme; eşik alarmları. |
 
-DURUM: PENDING — bu çalışma sırasında Z11 çalıştırılmadı ve servis durdurulmadı. Mevcut Docker API'ye erişilemedi. Sonraki uygun deney, önce servislerin ve veri hedeflerinin durumunu kaydedip, yalnızca izole/test girdisiyle yapılmalı; üretici hız artırma testi gerçek üretilmiş batch girdisini değiştirmemeli.
+Seçilen kontrollü deney ve kapsam
+- S3 durdurma testi seçildi; kit yönergesinde açıkça örnekleniyor. Ön kontrolde Kafka, araçlar ve Spark çalışıyordu; Spark işi yoktu, S3 healthy idi.
+- Yalnızca yerel `bsm461-s3` konteyneri durduruldu ve hemen yeniden başlatıldı. Üretici çağrılmadı. Bronze→batch başlatılmadı. Kafka, ortak Silver/Gold ve sabit `tablolar/_dogrulama` yolu değiştirilmedi.
+- Her iki Spark yazısı da yeni `s3://islenmis/_dogrulama_z11_codex_<run-id>/...` yoluna `errorifexists` ile yapıldı.
+- Ham zaman damgalı çıktı: `kanit/kirilma-deneyi/z11-s3-kesintisi.txt`.
+
+Gerçek gözlem
+- S3 kapalıyken Spark benzersiz `outage` yoluna yazamadı; `AWSClientIOException` ve `Unable to execute HTTP request` mesajı çıktı. Deney kodu beklenen arızayı yakaladı.
+- S3 başlatıldı ve `healthy` olduğu doğrulandı. Ayrı `recovery` yoluna yazma/okuma geçti: 1 satır. Süreler ham günlükte: arıza denemesi 122.926 sn, kurtarma yaz/oku 7.606 sn.
+- Bu küçük yerel deney, üretim ortamı için yüksek erişilebilirlik veya yük kapasitesi kanıtı değildir.

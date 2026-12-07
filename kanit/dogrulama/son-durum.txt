@@ -1,0 +1,29 @@
+FINAL READ-ONLY STATUS CHECK
+Started: 2026-12-07T22:30:58.7020437+03:00
+Command: docker compose ps --all
+NAME             IMAGE                                                COMMAND                  SERVICE   CREATED        STATUS                    PORTS
+bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   26 hours ago   Up 13 minutes             
+bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     26 hours ago   Up 13 minutes (healthy)   0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        26 hours ago   Up 4 minutes (healthy)    0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+bsm461-s3-kur    bsm461-araclar:2                                     "python /kit/araclar…"   s3-kur    26 hours ago   Exited (0) 26 hours ago   
+bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     26 hours ago   Up 13 minutes             0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+exit=0
+Command: docker compose exec -T spark ps -ef
+UID        PID  PPID  C STIME TTY          TIME CMD
+root         1     0  0 19:17 ?        00:00:00 sleep infinity
+root        30     1  0 19:21 ?        00:00:00 [bash] <defunct>
+root        31     1  0 19:21 ?        00:00:00 [bash] <defunct>
+root       648     1  0 19:23 ?        00:00:00 [bash] <defunct>
+root       649     1  0 19:23 ?        00:00:00 [bash] <defunct>
+root       931     1  0 19:26 ?        00:00:00 [bash] <defunct>
+root       932     1  0 19:26 ?        00:00:00 [bash] <defunct>
+root      1275     0  0 19:30 ?        00:00:00 ps -ef
+exit=0
+Command: docker compose exec -T araclar python -c <read-only S3 key counts>
+tablolar _dogrulama/_delta_log/ count=5
+islenmis _dogrulama_codex_20261207-222040-0aaa0f7a/ count=14
+tablolar _dogrulama_codex_20261207-222040-0aaa0f7a/spark-delta/_delta_log/ count=3
+islenmis _dogrulama_z11_codex_Z11-20261207-222347-16e404e4/ count=3
+exit=0
+Screenshot file: C:\Users\LENOVO\Desktop\baslangic_kiti\bsm461-proje-kit\kanit\ortam.png; bytes=131312; saved=2026-12-07T22:15:32.4758305+03:00
+Finished: 2026-12-07T22:31:00.0611003+03:00

@@ -1,0 +1,29 @@
+COMPOSE STARTUP EVIDENCE
+Command: docker compose up -d kafka s3 spark araclar
+Started: 2026-12-07T22:17:18.2919798+03:00
+Exit code: 0
+Output:
+ Container bsm461-kafka Starting 
+ Container bsm461-s3 Starting 
+ Container bsm461-s3 Started 
+ Container bsm461-kafka Started 
+ Container bsm461-s3 Waiting 
+ Container bsm461-kafka Waiting 
+ Container bsm461-s3 Waiting 
+ Container bsm461-kafka Waiting 
+ Container bsm461-s3 Healthy 
+ Container bsm461-s3 Healthy 
+ Container bsm461-kafka Healthy 
+ Container bsm461-spark Starting 
+ Container bsm461-kafka Healthy 
+ Container bsm461-araclar Starting 
+ Container bsm461-araclar Started 
+ Container bsm461-spark Started 
+Finished: 2026-12-07T22:17:43.1012021+03:00
+Post-start docker compose ps --all:
+NAME             IMAGE                                                COMMAND                  SERVICE   CREATED        STATUS                    PORTS
+bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   25 hours ago   Up Less than a second     
+bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     25 hours ago   Up 24 seconds (healthy)   0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        25 hours ago   Up 24 seconds (healthy)   0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+bsm461-s3-kur    bsm461-araclar:2                                     "python /kit/araclar…"   s3-kur    25 hours ago   Exited (0) 25 hours ago   
+bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     25 hours ago   Up Less than a second     0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp

@@ -1,0 +1,127 @@
+=== Silver fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- HashAggregate (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Project (4)
+            +- Project (3)
+               +- Filter (2)
+                  +- Scan json  (1)
+
+
+(1) Scan json 
+Output [8]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7]
+Batched: false
+Location: InMemoryFileIndex [s3a://islenmis/_test/bronze-batch/r20261207t2257a1/bronze]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [8]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [8]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7]
+
+(4) Project
+Output [8]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#27 as date) AS tarih#37]
+Input [7]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#37]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#37, false)]
+Aggregate Attributes [2]: [first#1344, valueSet#1345]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, first#1346, valueSet#1347]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, first#1346, valueSet#1347]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=422]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, first#1346, valueSet#1347]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#37, false)]
+Aggregate Attributes [1]: [first(tarih#37)()#1340]
+Results [8]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#37)()#1340 AS tarih#1341]
+
+(8) AdaptiveSparkPlan
+Output [8]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#1341]
+Arguments: isFinalPlan=false
+
+
+=== Gold fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- HashAggregate (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- HashAggregate (7)
+            +- Exchange (6)
+               +- HashAggregate (5)
+                  +- Project (4)
+                     +- Project (3)
+                        +- Filter (2)
+                           +- Scan json  (1)
+
+
+(1) Scan json 
+Output [8]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7]
+Batched: false
+Location: InMemoryFileIndex [s3a://islenmis/_test/bronze-batch/r20261207t2257a1/bronze]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [8]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [8]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7]
+
+(4) Project
+Output [8]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#27 as date) AS tarih#37]
+Input [7]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#27, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#37]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#37, false)]
+Aggregate Attributes [2]: [first#2444, valueSet#2445]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, first#2446, valueSet#2447]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, first#2446, valueSet#2447]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=674]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6, first#2446, valueSet#2447]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#27, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#37, false)]
+Aggregate Attributes [1]: [first(tarih#37)()#2430]
+Results [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#37)()#2430 AS tarih#2431]
+
+(8) HashAggregate
+Input [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#2431]
+Keys [3]: [tarih#2431, magaza_id#2, urun_id#3]
+Functions [5]: [partial_count(1), partial_sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count#2434L, sum#2435L, sum#2436L, sum#2437L, sum#2438]
+Results [8]: [tarih#2431, magaza_id#2, urun_id#3, count#2439L, sum#2440L, sum#2441L, sum#2442L, sum#2443]
+
+(9) Exchange
+Input [8]: [tarih#2431, magaza_id#2, urun_id#3, count#2439L, sum#2440L, sum#2441L, sum#2442L, sum#2443]
+Arguments: hashpartitioning(tarih#2431, magaza_id#2, urun_id#3, 8), ENSURE_REQUIREMENTS, [plan_id=678]
+
+(10) HashAggregate
+Input [8]: [tarih#2431, magaza_id#2, urun_id#3, count#2439L, sum#2440L, sum#2441L, sum#2442L, sum#2443]
+Keys [3]: [tarih#2431, magaza_id#2, urun_id#3]
+Functions [5]: [count(1), sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count(1)#2410L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#2412L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#2414L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#2416L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#2418]
+Results [8]: [tarih#2431, magaza_id#2, urun_id#3, count(1)#2410L AS olay_sayisi#2411L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#2412L AS satis_adedi#2413L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#2414L AS iade_adedi#2415L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#2416L AS stok_giris_adedi#2417L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#2418 AS brut_satis_tutari#2419]
+
+(11) AdaptiveSparkPlan
+Output [8]: [tarih#2431, magaza_id#2, urun_id#3, olay_sayisi#2411L, satis_adedi#2413L, iade_adedi#2415L, stok_giris_adedi#2417L, brut_satis_tutari#2419]
+Arguments: isFinalPlan=false
+
+

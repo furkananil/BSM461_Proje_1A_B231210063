@@ -1,0 +1,63 @@
+ISOLATED INFRASTRUCTURE VALIDATION — tools container
+Run ID: 20261207-222040-0aaa0f7a
+Started: 2026-12-07T22:20:40.9164266+03:00
+Command: docker compose exec -T araclar python /tmp/bsm461-safe-validation.py <run-id>
+Script:
+import sys, time, uuid
+sys.path.insert(0, "/kit/araclar")
+from ortak import KAFKA, KOVALAR, s3
+rid=sys.argv[1]
+print("RUN_ID="+rid)
+t0=time.monotonic()
+c=s3()
+buckets={x["Name"] for x in c.list_buckets()["Buckets"]}
+missing=[b for b in KOVALAR if b not in buckets]
+if missing: raise RuntimeError("missing buckets: "+str(missing))
+print("S3_BUCKETS=PASS names="+",".join(sorted(buckets)))
+key="_dogrulama_codex_"+rid+"/probe.bin"
+assert c.head_object(Bucket="ham",Key=key) if False else True
+c.put_object(Bucket="ham",Key=key,Body=b"bsm461-isolated-validation")
+value=c.get_object(Bucket="ham",Key=key)["Body"].read()
+if value != b"bsm461-isolated-validation": raise RuntimeError("S3 readback differs")
+c.delete_object(Bucket="ham",Key=key)
+print("S3_WRITE_READ_DELETE=PASS bucket=ham key="+key)
+import duckdb
+parquet="s3://islenmis/_dogrulama_codex_"+rid+"/duckdb.parquet"
+d=duckdb.connect()
+d.execute("INSTALL httpfs; LOAD httpfs;")
+d.execute("SET s3_endpoint='s3:8333'; SET s3_use_ssl=false; SET s3_url_style='path'; SET s3_access_key_id='bsm461'; SET s3_secret_access_key='bsm461-gizli'; SET s3_region='us-east-1';")
+d.execute("COPY (SELECT 1 AS a) TO '"+parquet+"' (FORMAT parquet)")
+n=d.execute("SELECT count(*) FROM '"+parquet+"'").fetchone()[0]
+if n!=1: raise RuntimeError("DuckDB row count="+str(n))
+print("DUCKDB_S3_PARQUET=PASS rows=1 path="+parquet)
+from confluent_kafka import Producer, Consumer
+from confluent_kafka.admin import AdminClient, NewTopic
+import uuid as _uuid
+kafka_topic="kit-dogrulama-codex-"+rid.lower().replace(":","-")
+a=AdminClient({"bootstrap.servers":KAFKA})
+a.create_topics([NewTopic(kafka_topic,num_partitions=1,replication_factor=1)])[kafka_topic].result(15)
+p=Producer({"bootstrap.servers":KAFKA})
+p.produce(kafka_topic,key=rid.encode(),value=("bsm461:"+rid).encode())
+p.flush(10)
+consumer=Consumer({"bootstrap.servers":KAFKA,"group.id":"dogrula-codex-"+rid,"auto.offset.reset":"earliest","enable.auto.commit":False})
+consumer.subscribe([kafka_topic])
+end=time.monotonic()+20
+ok=False
+while time.monotonic()<end:
+ m=consumer.poll(1.0)
+ if m is not None and not m.error() and m.key().decode()==rid and m.value().decode()=="bsm461:"+rid:
+  ok=True; break
+consumer.close()
+if not ok: raise RuntimeError("unique Kafka message not read")
+print("KAFKA_WRITE_READ=PASS topic="+kafka_topic+" messages=1")
+print("TOTAL_ELAPSED_SECONDS=%.3f"%(time.monotonic()-t0))
+Script staging exit=0
+Raw stdout/stderr:
+RUN_ID=20261207-222040-0aaa0f7a
+S3_BUCKETS=PASS names=ham,islenmis,tablolar
+S3_WRITE_READ_DELETE=PASS bucket=ham key=_dogrulama_codex_20261207-222040-0aaa0f7a/probe.bin
+DUCKDB_S3_PARQUET=PASS rows=1 path=s3://islenmis/_dogrulama_codex_20261207-222040-0aaa0f7a/duckdb.parquet
+KAFKA_WRITE_READ=PASS topic=kit-dogrulama-codex-20261207-222040-0aaa0f7a messages=1
+TOTAL_ELAPSED_SECONDS=3.930
+Exit code: 0
+Finished: 2026-12-07T22:20:45.4729136+03:00

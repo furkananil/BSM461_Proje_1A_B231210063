@@ -1,0 +1,24 @@
+DOGRULA.SH --TAM: GÜVENLİ ALTERNATİF VE HEDEF ETKİSİ
+
+Asıl komut çalıştırılmadı. Kaynak incelemesinde belirlenen yazma hedefleri:
+- araclar/dogrula.py: ham/_dogrulama/<uuid> nesnesi yazıp kendi nesnesini siler; DuckDB sabit islenmis/_dogrulama/duckdb.parquet hedefine yazar.
+- is/dogrula_spark.py: islenmis/_dogrulama/spark Parquet hedefine overwrite; tablolar/_dogrulama Delta hedefine overwrite, sonra append.
+- dogrula.sh --tam Spark çıktısını grep ile filtreler; bu nedenle ham Spark stdout/stderr için doğrudan komut daha uygundur.
+
+Gözlenen mevcut hedefler:
+- islenmis/_dogrulama altında Bronze checkpoint/archive, DuckDB Parquet ve Spark Parquet nesneleri vardı.
+- tablolar/_dogrulama altında dört Delta günlük sürümü ve Parquet parçaları vardı.
+
+Güvenli yöntem:
+- Çalışma başına tekil bir run ID üret.
+- S3/Delta hedeflerini *_dogrulama_codex_<run-id>* veya *_dogrulama_z11_codex_<run-id>* alanlarına yönlendir.
+- Spark yazılarında mode("errorifexists") kullan; overwrite kullanma.
+- Kafka için ayrı run-ID'li doğrulama konusu oluştur; üretici/uygulama konularını kullanma.
+- Ölçüm komutu ve ham stdout/stderr'i kanit/ altında zaman damgalarıyla sakla.
+
+Uygulama ve sonuçlar:
+- Run ID 20261207-222040-0aaa0f7a: kanit/dogrulama/dogrula-izole-araclar.txt ve dogrula-izole-spark.txt.
+- Z11 Run ID Z11-20261207-222347-16e404e4: kanit/kirilma-deneyi/z11-s3-kesintisi.txt.
+- Asıl dogrula.sh --tam çıktısı bu alternatifin yerine geçmiş sayılmaz; ayrı, eksik kanıt olarak kalır.
+
+

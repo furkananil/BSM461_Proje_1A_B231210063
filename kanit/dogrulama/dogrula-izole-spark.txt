@@ -1,0 +1,41 @@
+ISOLATED INFRASTRUCTURE VALIDATION — Spark container
+Run ID: 20261207-222040-0aaa0f7a
+Started: 2026-12-07T22:21:24.0244723+03:00
+Paths: s3://islenmis/_dogrulama_codex_<run-id>/spark-parquet; s3://tablolar/_dogrulama_codex_<run-id>/spark-delta
+Command: docker compose exec -T spark spark-submit /tmp/bsm461-safe-spark-validation.py <run-id>
+Script:
+import sys, time
+from pyspark.sql import SparkSession
+rid=sys.argv[1]
+topic="kit-dogrulama-codex-"+rid
+app="kit-dogrulama-izole-"+rid
+parquet="s3a://islenmis/_dogrulama_codex_"+rid+"/spark-parquet"
+delta="s3a://tablolar/_dogrulama_codex_"+rid+"/spark-delta"
+t0=time.monotonic()
+spark=SparkSession.builder.appName(app).getOrCreate()
+spark.sparkContext.setLogLevel("ERROR")
+df=spark.range(1000).withColumnRenamed("id","sayi")
+df.write.mode("errorifexists").parquet(parquet)
+n=spark.read.parquet(parquet).count()
+if n!=1000: raise RuntimeError("Parquet count="+str(n))
+print("SPARK_PARQUET=PASS rows=%d path=%s"%(n,parquet),flush=True)
+df.write.format("delta").mode("errorifexists").save(delta)
+spark.range(5).withColumnRenamed("id","sayi").write.format("delta").mode("append").save(delta)
+count=spark.read.format("delta").load(delta).count()
+history=spark.sql("DESCRIBE HISTORY delta.`"+delta+"`").count()
+old=spark.read.format("delta").option("versionAsOf",0).load(delta).count()
+if (count,history,old)!=(1005,2,1000): raise RuntimeError("Delta metrics count=%s history=%s version0=%s"%(count,history,old))
+print("SPARK_DELTA=PASS rows=%d versions=%d version0_rows=%d path=%s"%(count,history,old,delta),flush=True)
+k=spark.read.format("kafka").option("kafka.bootstrap.servers","kafka:29092").option("subscribe",topic).option("startingOffsets","earliest").load().count()
+if k!=1: raise RuntimeError("Kafka count="+str(k))
+print("SPARK_KAFKA_READ=PASS topic=%s messages=%d"%(topic,k),flush=True)
+print("SPARK_TOTAL_ELAPSED_SECONDS=%.3f"%(time.monotonic()-t0),flush=True)
+spark.stop()
+Script staging exit=0
+Raw stdout/stderr:
+SPARK_PARQUET=PASS rows=1000 path=s3a://islenmis/_dogrulama_codex_20261207-222040-0aaa0f7a/spark-parquet
+SPARK_DELTA=PASS rows=1005 versions=2 version0_rows=1000 path=s3a://tablolar/_dogrulama_codex_20261207-222040-0aaa0f7a/spark-delta
+SPARK_KAFKA_READ=PASS topic=kit-dogrulama-codex-20261207-222040-0aaa0f7a messages=1
+SPARK_TOTAL_ELAPSED_SECONDS=28.547
+Exit code: 0
+Finished: 2026-12-07T22:21:57.3844134+03:00

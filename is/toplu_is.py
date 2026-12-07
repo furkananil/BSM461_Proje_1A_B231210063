@@ -4,11 +4,15 @@
 Örnekler (toplu ve akış ayrı üretim çalıştırmalarıdır):
   docker compose exec spark spark-submit is/toplu_is.py --input toplu
   docker compose exec spark spark-submit is/toplu_is.py --input bronze
+  docker compose exec spark spark-submit is/toplu_is.py --input bronze \
+    --bronze-path s3a://islenmis/_test/bronze-batch/<run-id>/bronze/ \
+    --output-prefix s3a://tablolar/_test/bronze-batch/<run-id>
 
-Her iki giriş de aynı Silver/Gold Delta tablolarını üretir. Komut her çalıştığında
-seçilen girişin tam görüntüsüyle ortak tabloları yeniden oluşturur.
+Varsayılan yollar mevcut üretim davranışını korur. Test için --output-prefix, yalnızca
+s3a://tablolar/_test/bronze-batch/<run-id> altında karantina/Silver/Gold yazar.
 """
 import argparse
+import re
 import time
 
 from pyspark.sql import SparkSession, functions as F, types as T
@@ -38,8 +42,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input", required=True, choices=["toplu", "bronze"],
                     help="toplu: ham/satis; bronze: islenmis/bronze_akis/satis")
+    ap.add_argument("--bronze-path", default=BRONZE_AKIS,
+                    help=f"bronze girdisinin yolu (varsayılan: {BRONZE_AKIS})")
+    ap.add_argument("--output-prefix",
+                    help="izole test çıktısı; yalnızca s3a://tablolar/_test/bronze-batch/<run-id> kabul edilir")
     args = ap.parse_args()
-    source = HAM_TOPLU if args.input == "toplu" else BRONZE_AKIS
+    source = HAM_TOPLU if args.input == "toplu" else args.bronze_path
+    if args.output_prefix:
+        prefix = args.output_prefix.rstrip("/")
+        allowed_root = "s3a://tablolar/_test/bronze-batch/"
+        run_id = prefix[len(allowed_root):] if prefix.startswith(allowed_root) else ""
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", run_id):
+            ap.error("--output-prefix, s3a://tablolar/_test/bronze-batch/<run-id> biçiminde benzersiz bir run-id içermeli")
+        quarantine = f"{prefix}/quarantine"
+        silver_path = f"{prefix}/silver"
+        gold_path = f"{prefix}/gold"
+    else:
+        quarantine, silver_path, gold_path = KARANTINA, SILVER, GOLD
 
     spark = (SparkSession.builder.appName(f"satis-batch-{args.input}")
              .config("spark.sql.session.timeZone", "UTC").getOrCreate())
@@ -82,14 +101,17 @@ def main():
     # (toplu dosyada veya akış Bronze arşivinde) aynı imzaya sahip olur.
     event_key = ["siparis_id", "olay_zamani", "magaza_id", "urun_id",
                  "adet", "birim_fiyat", "tur"]
-    valid = valid.dropDuplicates(event_key)
-
+    source_count = assessed.count()
     invalid_count = invalid.count()
+    valid_pre_dedup_count = valid.count()
+    valid = valid.dropDuplicates(event_key)
     valid_count = valid.count()
-    invalid.write.format("delta").mode("overwrite").save(KARANTINA)
+    invalid.write.format("delta").mode("overwrite").save(quarantine)
 
     silver = valid.drop("_dogrulama_hatalari", "_kaynak_dosyasi")
-    silver.write.format("delta").mode("overwrite").partitionBy("tarih").save(SILVER)
+    print("=== Silver fiziksel plan ===")
+    silver.explain("formatted")
+    silver.write.format("delta").mode("overwrite").partitionBy("tarih").save(silver_path)
 
     gold = (silver.groupBy("tarih", "magaza_id", "urun_id")
         .agg(
@@ -99,13 +121,24 @@ def main():
             F.sum(F.when(F.col("tur") == "stok_girisi", F.col("adet")).otherwise(0)).alias("stok_giris_adedi"),
             F.sum(F.when(F.col("tur") == "satis", F.col("adet") * F.col("birim_fiyat")).otherwise(0.0)).alias("brut_satis_tutari"),
         ))
-    gold.write.format("delta").mode("overwrite").partitionBy("tarih").save(GOLD)
+    print("=== Gold fiziksel plan ===")
+    gold.explain("formatted")
+    gold_metrics = gold.agg(
+        F.count("*").alias("gold_grup_sayisi"),
+        F.sum("olay_sayisi").alias("gold_olay_sayisi"),
+    ).first()
+    gold_count, gold_event_count = gold_metrics[0], gold_metrics[1]
+    gold.write.format("delta").mode("overwrite").partitionBy("tarih").save(gold_path)
 
-    print(f"Girdi: {source}")
+    print(f"Kaynak kayıtları: {source_count:,}")
+    print(f"Geçersiz/karantina kayıtları: {invalid_count:,} -> {quarantine}")
+    print(f"Geçerli, tekilleştirme öncesi: {valid_pre_dedup_count:,}")
     print(f"Tekilleştirilmiş Silver olayları: {valid_count:,}")
-    print(f"Karantina kayıtları: {invalid_count:,} -> {KARANTINA}")
-    print(f"Silver: {SILVER}")
-    print(f"Gold: {GOLD}")
+    print(f"Gold grupları: {gold_count:,}")
+    print(f"Gold olay toplamı: {gold_event_count:,}")
+    print(f"Girdi: {source}")
+    print(f"Silver: {silver_path}")
+    print(f"Gold: {gold_path}")
     print(f"Geçen süre: {time.time() - t0:.1f} s")
     spark.stop()
 

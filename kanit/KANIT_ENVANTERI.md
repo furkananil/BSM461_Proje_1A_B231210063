@@ -1,56 +1,68 @@
-# Kanıt envanteri — 2026-12-06
+# Kanıt envanteri — 2026-12-07
 
-Durumlar: **Kurtarıldı** = önceki ChatGPT konuşmasındaki açık kullanıcı bildirimi veya repo içindeki mevcut kaynak; **Yeni yakalandı** = bu envanter sırasında gerçekten yeniden çalıştırılıp dosyaya alınmış; **Eksik** = teslim edilebilir dosya yok; **Bekliyor** = kullanıcı isteği gereği çalıştırılmayan deney.
+Durumlar: **Yeni yakalandı** = bu turda gerçekten elde edilip dosyaya yazıldı; **Kurtarıldı** = önceki kullanıcı bildirimi/sohbetinden veya mevcut kaynaklardan alındı, ham çıktı değildir; **Eksik** = erişilebilir teslim kanıtı yok; **Bekliyor** = yapılmadı.
 
-Repo taraması: Envanter öncesinde `kanit/` klasörü yoktu; bu nedenle mevcut kanıt dosyası bulunmadı. Uygulama deposundaki kaynaklar değiştirilmedi. Aşağıdaki yeni klasör ve dosyalar eklendi.
+## Yeni yakalanan — bu tur
 
-## Altyapı doğrulaması
+- `ortam.png` — 2026-12-07 22:15:32 +03:00'de alınmış gerçek Docker Desktop ekran görüntüsü. Görüntü, BSM461 compose grubunu ve beş konteynerin durmuş olduğunu gösteriyor. Stack daha sonra veri silmeden başlatıldı.
+- `dogrulama/compose-baslangic.txt` — compose başlangıcı, gerçek zamanlar ve servis durumu.
+- `dogrulama/hedef-ve-spark-ui-incelemesi.txt` — ilk salt-okunur inceleme girişimi; modül yolu ve UI isteği hatalarını aynen içerir.
+- `dogrulama/hedef-ve-spark-ui-incelemesi-tekrar.txt` — düzeltilmiş salt-okunur kontrol. Sabit `_dogrulama` alanlarında önceden nesneler/Delta günlükleri bulundu; Spark konteynerinde yalnızca `sleep infinity` çalışıyordu, event-log/history ayarı yoktu.
+- `dogrulama/dogrula-izole-araclar.txt` — yeni, run-ID'li S3 nesnesi, DuckDB Parquet nesnesi ve Kafka topic'i ile gerçek araç doğrulaması. Kafka topic'i ve DuckDB Parquet nesnesi kanıt olarak tutuldu; yalnızca bu deneyin `ham` nesnesi okunduktan sonra silindi.
+- `dogrulama/dogrula-izole-spark.txt` — farklı run-ID'li hedeflerde gerçek Spark→Parquet, Delta iki sürüm/zaman yolculuğu ve Spark→Kafka okuması. Yazılar `errorifexists` ile yapıldı.
+- `kirilma-deneyi/z11-s3-kesintisi.txt` — S3 kapalıyken izole Spark yazma hatası ve S3 yeniden başladıktan sonraki başarılı yaz/oku.
+- `kirilma-deneyi/deney-plani.txt` — Z11 gereklilikleri, üç kırılma noktası, seçilen deney, gözlem ve önlemler.
+- `olcumler.csv` — yeni izole altyapı ve Z11 ölçüm satırları eklendi.
 
-- [x] `senaryo.txt` — **Yeni yakalandı**. `python araclar/senaryo.py --grup B231210063 --sablon satis` yerel, salt okunur çalıştırıldı.
-- [ ] `ortam.png` — **Eksik**. Ekran görüntüsü uydurulmadı. Tam doğrulama çıktısının ekran görüntüsü yönergede ortam kanıtı olarak isteniyor.
-- [ ] `dogrulama/dogrula-tam.txt` — **Eksik**. `dogrula.sh --tam` için mevcut tam stdout/stderr kaydı bulunmadı.
-- [ ] `dogrulama/dogrula.py.txt` — **Eksik**. Önceki konuşmada test sonuçları raporlanmış olsa da bu depoda ham komut çıktısı yok.
-- [ ] `dogrulama/spark-dogrulama.txt` — **Eksik**. Önceki konuşmada Spark sonucu raporlanmış olsa da ham çıktı dosyası yok.
-- Altyapı ölçüm satırı `olcumler.csv` içinde **konuşmadan kurtarıldı**; ham terminal kaydı olarak sunulmamıştır.
-- `dogrula.sh --tam` şu anda çalıştırılmadı: mevcut Docker API erişimi başarısız ve `is/dogrula_spark.py`, `s3://tablolar/_dogrulama` Delta hedefini `overwrite` ile yazar. Önceden var olduğu bildirilen doğrulama verisini korumak için yeniden çalıştırma güvenli değil.
+İzole Spark ölçümü: 1.000 Parquet satırı; Delta 1.005 satır, iki sürüm, sürüm 0'da 1.000 satır; Kafka'dan 1 mesaj okundu. Spark uygulama süresi 28.547 sn. Araç doğrulaması DuckDB'den 1 satır Parquet ve Kafka'dan 1 mesaj yaz/oku geçti; script içi toplam 3.930 sn.
 
-## Streaming Bronze
+## Önceki oturumdan yeni yakalanmış / kurtarılmış
 
-- [x] 10 olayın Bronze arşivine yazıldığı — **Kurtarıldı (kullanıcı bildirimi)**.
-- [x] Ham bayt/metin alanlarının korunduğu ve Kafka partition+offset çiftlerinin benzersiz olduğu — **Kurtarıldı (kullanıcı bildirimi)**.
-- [x] İkinci checkpoint çalıştırmasında arşiv sayısının 10 kaldığı — **Kurtarıldı (kullanıcı bildirimi)**.
-- [ ] `streaming/bronze-test.txt` — **Eksik**. Ham konsol çıktısı depoda yok; konuşma özeti komut günlüğü gibi kopyalanmadı.
-- [ ] `streaming/checkpoint-test.txt` — **Eksik**. Ham tekrar çalıştırma çıktısı yok.
-- [ ] `spark-ui-bronze.png` — **Eksik**. Gerçek Spark UI oturumu yok; ekran görüntüsü oluşturulmadı.
-- Bronze testi Silver/Gold tablolarına dokunmamış olarak raporlanmış. Bu envanter sırasında streaming testi tekrarlanmadı.
+- `senaryo.txt` — önceki oturumda gerçek komutla yakalandı; mevcut dosya korunuyor.
+- `batch/kullanici-bildirimi-kurtarilan.txt` — batch sonuçlarının önceki kullanıcı mesajından transkripsiyonu; ham Spark günlüğü değildir.
+- Önceki konuşmadan kurtarılan altyapı bildirimi: Kafka/S3, DuckDB, Spark Parquet 1.000 satır, Delta zaman yolculuğu ve Kafka okuması.
+- Önceki kullanıcı bildiriminden kurtarılan Bronze bildirimi: 10 olay ve checkpoint tekrarında 10 kayıt.
+- Önceki kullanıcı bildiriminden kurtarılan batch sonuçları: iki 2.000.000 olay çalışması ve raporlanan sayaçlar/süreler. Ham komut günlükleri yok.
+- Bu eski değerler `olcumler.csv` içinde sohbet/kullanıcı bildirimi kaynağıyla işaretli; yeni deney çıktısı gibi sunulmamıştır.
 
-## Batch — iki adet 2.000.000 olay koşusu
+## Eksik veya erişilemeyen
 
-- `batch/kullanici-bildirimi-kurtarilan.txt` — **Kurtarıldı**. Yalnızca önceki kullanıcı mesajında açıkça raporlanan sonuçların transkripsiyonu; ham Spark stdout/stderr değildir.
-- İlk ve ikinci çalışma süreleri (41,5 sn ve 49,5 sn), satır sayıları ve Delta sürümü bilgileri `olcumler.csv` içine kaydedildi; kaynak alanında kullanıcı mesajı gösterildi.
-- [ ] İlk koşunun ham komut çıktısı — **Eksik**.
-- [ ] İkinci koşunun ham komut çıktısı — **Eksik**.
-- [ ] `explain-*.txt` — **Eksik**. Bu iki koşu için fiziksel plan çıktısı mevcut değil; kaynak dosyada çalıştırılmış bir `explain()` çıktısı kaydı da yok.
-- [ ] `spark-ui-batch-*.png` — **Eksik**. Gerçek oturum ekran görüntüsü bulunamadı.
-- Batch işi ortak Silver/Gold/karantina hedeflerini `overwrite` ettiğinden tekrar çalıştırılmadı.
+- `dogrula.sh --tam` komutunun **birebir tam çıktısı** eksik. Komut çalıştırılmadı: `is/dogrula_spark.py` sabit `s3://islenmis/_dogrulama/spark` yoluna overwrite yazar ve `s3://tablolar/_dogrulama` Delta yolunu overwrite eder. Salt-okunur inceleme bu hedeflerde mevcut Parquet/Delta nesneleri ve dört Delta log sürümü buldu.
+- Bunun yerine güvenli, run-ID'li alternatif çalıştırıldı; sonuçları `dogrulama/dogrula-izole-*` dosyalarında. `araclar/dogrula.py`'nin DuckDB hedefi de sabit `islenmis/_dogrulama/duckdb.parquet` olduğu için doğrudan çalıştırılmadı.
+- Eski Bronze/batch Spark UI ekran görüntüleri ve uygulama kayıtları bulunamadı. Depoda `spark-ui-*.png` yok; compose'da Spark History Server yok, `spark-defaults.conf` içinde event logging/history ayarı bulunmuyor ve Spark konteynerinde eski uygulama süreci yok. Eski Spark UI kayıtları mevcut kanıtlarla geri getirilemiyor.
+- Eski batch `explain()` metin çıktıları bulunamadı; depoda `explain-*.txt` yok. `toplu_is.py` tekrar çalıştırılmadı; eski batch planları geçmişe dönük üretilemez.
+- `streaming/bronze-test.txt`, `streaming/checkpoint-test.txt` ve eski batch stdout/stderr günlükleri eksik; yalnızca sohbet bildirimleri mevcut.
 
-## Z11 — kırılma deneyi
+## Mevcut durum ve sınırlar
 
-- Tam tanım `Proje-Odevi (7).pdf`, Adım 14 (PDF s. 15–16; Z11 tablosu s. 20) içinden incelendi ve `kirilma-deneyi/deney-plani.txt` içine kaynak gösterilerek kaydedildi.
-- İstenen: en az üç kırılma noktası; en az bir gerçek deney; her deneyde gözlenen belirti, nasıl fark edildiği ve gerçek sistemde alınacak önlem; kanıt `kanit/kirilma-deneyi.*` içinde.
-- [ ] `kirilma-deneyi.*` günlük/ekran görüntüsü — **Bekliyor**. Z11 bu aşamada çalıştırılmadı; mevcut Docker API bağlantısı yok. Hiçbir servis durdurulmadı.
+- Bu turda `dogrula.sh --tam`, Bronze→batch veya 2M batch yeniden çalıştırılmadı.
+- Üretici dosyasına, ortak Silver/Gold'a ve sabit `_dogrulama` hedeflerine yazılmadı.
+- S3 outage testi sonrası Kafka, S3, Spark ve araç konteynerleri çalışır durumda; S3 healthy.
+- Z11 S3 kesinti deneyi tamamlandı; yüksek yük/ geç olay testleri bekliyor.
 
-## Eğitmenin istediği dosya adları — son durum
-
-| İstenen | Durum | Konum / not |
+| İstenen kanıt | Durum | Dosya / not |
 |---|---|---|
-| `ortam.png` | Eksik | Altyapı kanıtı |
-| `senaryo.txt` | Yeni yakalandı | `kanit/senaryo.txt` |
-| `spark-ui-*.png` | Eksik | Bronze ve batch UI görüntüleri |
-| `explain-*.txt` | Eksik | Spark fiziksel plan çıktıları |
-| `olcumler.csv` | Oluşturuldu | Ölçülen/kurtarılan değerler; ölçülmeyenler boş |
-| `dogrula.sh --tam` tam çıktısı | Eksik | Güvenli biçimde yeniden alınmadı |
-| `senaryo.py` çıktısı | Yeni yakalandı | `kanit/senaryo.txt` |
-| Z11 `kirilma-deneyi.*` kanıtı | Bekliyor | Deney tanımı/plânı kayıtlı, deney çalıştırılmadı |
+| `ortam.png` | Yeni yakalandı | Docker Desktop, başlangıçta konteynerler durmuş |
+| `senaryo.txt` | Önceki oturumda yeni yakalandı | `kanit/senaryo.txt` |
+| `dogrula.sh --tam` tam stdout/stderr | Eksik | Güvenli eşdeğer, benzersiz hedeflerle çalıştırıldı |
+| Spark UI görüntüsü, eski Bronze/batch uygulamaları | Eksik / geri getirilemiyor | History server/event log yok; eski kayıtlar yok |
+| `explain-*.txt`, eski batch planları | Eksik / geri getirilemiyor | Çıktı saklanmamış; batch tekrarlanmadı |
+| Eski Bronze/batch ham günlükleri | Eksik | Önceki sonuçlar sohbetten kurtarıldı |
+| `olcumler.csv` | Güncel | Eski kullanıcı bildirimi ile yeni ölçümler ayrı kaynaklarda |
+| Z11 deney kanıtı | Yeni yakalandı | `kirilma-deneyi/z11-s3-kesintisi.txt` |
 
-Daha sonraki ölçüm adımlarında her komutun stdout/stderr çıktısı doğrudan dosyaya alınmalı; Spark UI ve explain çıktıları yalnızca canlı çalıştırmadan elde edildiklerinde eklenmelidir.
+- dogrulama/guvenli-alternatif.txt — sabit hedef riskleri, seçilen izolasyon yöntemi ve run ID'leri; dogrulama/son-durum.txt — deney sonrası servisler ve izole prefix sayıları.
+
+
+
+
+## 2026-12-07 — Bronze→Batch ön kontrolü
+- batch/bronze-toplu-bos-20261207.md — üretim Bronze prefix'inin salt-okunur listesi boş çıktı (0 nesne); ortak Silver, Gold, karantina ve _dogrulama Delta geçmişlerinin mevcut olduğu ayrıca doğrulandı. --input bronze kodda ortak hedeflere overwrite yaptığı için batch/üretici çalıştırılmadı.
+- Bu turda yalnızca salt-okunur S3 listeleri ve Spark --help çağrısı yapıldı. Spark UI, explain(), batch günlükleri ve sayım mutabakatı üretilmedi; batch çalışmadığından uygulanamaz.
+- İzole test stratejisi ve kanıt sınırları yeni batch kanıt dosyasında yazılıdır. Kaynak kod ve veri hedefleri değiştirilmedi.
+
+## 2026-12-07 — İzole sentetik Bronze→Batch
+- `batch/bronze-isolated-r20261207t2257a1.md` deney kapsamını, gerçek sayaçları, mutabakatı, S3 test prefix'lerini ve sınırlamaları kaydeder.
+- `batch/bronze-isolated-r20261207t2257a1-run1..run4.stdout.log` ham Spark stdout'ları; `batch/bronze-isolated-r20261207t2257a1-explain.txt` formatted Silver/Gold planlarıdır.
+- Spark UI canlı görüntüsü sohbette yakalandı; yerel PNG dosyası eksik kanıt olarak işaretlendi.
+- Üretim karantina/Silver/Gold ve `tablolar/_dogrulama` Delta sürümleri değişmedi.

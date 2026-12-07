@@ -1,0 +1,55 @@
+Z11 CONTROLLED EXPERIMENT — isolated S3 outage and recovery
+Run ID: Z11-20261207-222347-16e404e4
+Started: 2026-12-07T22:23:47.5791041+03:00
+Impact boundary: only local S3 container stopped briefly; no producer, Bronze-to-batch, shared Silver/Gold, or fixed _dogrulama target used.
+Unique paths: s3://islenmis/_dogrulama_z11_codex_<run-id>/outage and /recovery
+Spark write mode: errorifexists
+Staging command: docker compose exec -T spark sh -c 'cat > /tmp/bsm461-z11-s3.py'
+Script staging exit=0
+Baseline docker compose ps --all:
+NAME             IMAGE                                                COMMAND                  SERVICE   CREATED        STATUS                    PORTS
+bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   25 hours ago   Up 6 minutes              
+bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     25 hours ago   Up 6 minutes (healthy)    0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        25 hours ago   Up 6 minutes (healthy)    0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+bsm461-s3-kur    bsm461-araclar:2                                     "python /kit/araclar…"   s3-kur    25 hours ago   Exited (0) 25 hours ago   
+bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     25 hours ago   Up 6 minutes              0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+Baseline S3 health=healthy
+Command: docker compose stop s3
+ Container bsm461-s3 Stopping 
+ Container bsm461-s3 Stopped 
+stop exit=0
+S3-down status:
+NAME             IMAGE                                                COMMAND                  SERVICE   CREATED        STATUS                                PORTS
+bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   25 hours ago   Up 6 minutes                          
+bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     25 hours ago   Up 6 minutes (healthy)                0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        25 hours ago   Exited (137) Less than a second ago   
+bsm461-s3-kur    bsm461-araclar:2                                     "python /kit/araclar…"   s3-kur    25 hours ago   Exited (0) 25 hours ago               
+bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     25 hours ago   Up 6 minutes                          0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+Command: docker compose exec -T spark spark-submit /tmp/bsm461-z11-s3.py <run-id> outage
+EXPECTED_S3_OUTAGE_FAILURE type=Py4JJavaError message=An error occurred while calling o45.parquet.
+: org.apache.hadoop.fs.s3a.AWSClientIOException: getFileStatus on s3a://islenmis/_dogrulama_z11_codex_Z11-20261207-222347-16e404e4/outage: com.amazonaws.SdkClientException: Unable to execute HTTP request: s3: Unable to execute HTTP request: s3
+	at org.apache.hadoop.fs.s3a.S3AUtils.translateException(S3AUtils.java:214)
+	at org.apache.hadoop.fs.s3a.S3AUtils.translateException(S3AUtils.java:175)
+	at org.apache.hadoop.fs.s3a.S3AFileSystem.s3GetFileStatus(S3AFileSystem.java:3799)
+	at org.apache.hadoop.fs.s3a.S3AFileSystem.innerGetFileStatus(S3AFileSystem.java:3688)
+	at org.apache.hadoop.fs.s3a.S3AFileSystem.lambda$exists$34(S3AFileSystem.java:4703)
+	at org.apache.hadoop.fs.statistics.impl.IOStatisticsBinding.lambda$trackDurationOfOperation$5(IOStatis
+ELAPSED_SECONDS=122.926
+outage test exit=0
+Command: docker compose start s3
+ Container bsm461-s3 Starting 
+ Container bsm461-s3 Started 
+start exit=0
+Recovered S3 health=healthy; healthy=True
+Command: docker compose exec -T spark spark-submit /tmp/bsm461-z11-s3.py <run-id> recovery
+S3_RECOVERY=PASS rows=1 path=s3a://islenmis/_dogrulama_z11_codex_Z11-20261207-222347-16e404e4/recovery
+ELAPSED_SECONDS=7.606
+recovery test exit=0
+Final docker compose ps --all:
+NAME             IMAGE                                                COMMAND                  SERVICE   CREATED        STATUS                    PORTS
+bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   25 hours ago   Up 8 minutes              
+bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     25 hours ago   Up 9 minutes (healthy)    0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        25 hours ago   Up 26 seconds (healthy)   0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+bsm461-s3-kur    bsm461-araclar:2                                     "python /kit/araclar…"   s3-kur    25 hours ago   Exited (0) 25 hours ago   
+bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     25 hours ago   Up 8 minutes              0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+Finished: 2026-12-07T22:26:37.5107098+03:00
