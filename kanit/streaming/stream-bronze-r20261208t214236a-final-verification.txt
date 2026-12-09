@@ -1,0 +1,10 @@
+FINAL_VERIFY_START=2026-12-08T22:27:39.9216389+03:00
+SCOPE=run-specific topic, isolated Bronze/checkpoints, isolated service targets, protected production/shared paths
+Picked up JAVA_TOOL_OPTIONS: -XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0
+bsm461-test-stream-r20261208t214236a:0:12
+MONGO_COUNT 12 MONGO_UNIQUE 12
+ES_COUNT 12
+PROD_BRONZE_KEYS 0
+PROD_CHECKPOINT_KEYS 0
+RUN_BRONZE_PARQUET [('_test/streaming/r20261208t214236a/bronze/part-00000-213bba0d-c7d3-444c-8fcf-3d24752dddd2-c000.snappy.parquet', 4909)]
+FINAL_VERIFY_END=2026-12-08T22:27:43.9247113+03:00

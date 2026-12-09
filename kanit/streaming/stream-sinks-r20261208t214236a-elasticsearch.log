@@ -1,0 +1,23 @@
+ES_SINK_START=2026-12-08T22:16:30.3107078+03:00
+COMMAND=docker compose exec -T spark /kit/bin/spark-submit /kit/is/akis_iskelet.py --sablon satis --cikti elasticsearch --konu bsm461-test-stream-r20261208t214236a --starting-offsets earliest --tek-sefer --hedef bsm461-test-stream-r20261208t214236a --sink-gateway http://araclar:8765 --checkpoint-yolu s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint-elasticsearch/
+elasticsearch sink explain (formatted):
+== Physical Plan ==
+* Project (2)
++- StreamingRelation (1)
+
+
+(1) StreamingRelation
+Output [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+Arguments: kafka, [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+(2) Project [codegen id : 1]
+Output [6]: [topic#9 AS kafka_topic#21, partition#10 AS kafka_partition#22, offset#11L AS kafka_offset#23L, cast(value#8 as string) AS raw_payload#24, concat_ws(:, topic#9, cast(partition#10 as string), cast(offset#11L as string)) AS doc_id#29, bsm461-test-stream-r20261208t214236a AS test_run#35]
+Input [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+
+19:16:40 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Sink: elasticsearch target=bsm461-test-stream-r20261208t214236a
+Checkpoint: s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint-elasticsearch/
+SINK_BATCH batch_id=0 rows=12 accepted=12 upserted_or_matched=12 attempt=1
+ES_SINK_EXIT=0
+ES_SINK_END=2026-12-08T22:16:46.7061160+03:00

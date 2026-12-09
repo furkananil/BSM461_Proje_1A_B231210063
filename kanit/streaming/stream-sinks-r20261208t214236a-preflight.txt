@@ -1,0 +1,88 @@
+PREFLIGHT_START=2026-12-08T21:55:23.6023546+03:00
+usage: akis_iskelet.py [-h] --sablon {log,satis,iot,haber}
+                       [--cikti {konsol,s3,bronze,mongo,elasticsearch}]
+                       [--konu KONU] [--starting-offsets {latest,earliest}]
+                       [--bronze-yolu BRONZE_YOLU]
+                       [--checkpoint-yolu CHECKPOINT_YOLU] [--tek-sefer]
+
+options:
+  -h, --help            show this help message and exit
+  --sablon {log,satis,iot,haber}
+  --cikti {konsol,s3,bronze,mongo,elasticsearch}
+                        konsol: pencere sayımı · s3: pencere Parquet · bronze:
+                        ham Kafka arşivi · mongo/elasticsearch: test sink
+  --konu KONU           Kafka konusu (varsayılan şablona göre)
+  --starting-offsets {latest,earliest}
+                        checkpoint yokken başlangıç ofseti; yeniden başlatmada
+                        checkpoint kullanılır
+  --bronze-yolu BRONZE_YOLU
+                        Bronze Parquet yolu (varsayılan şablona göre)
+  --checkpoint-yolu CHECKPOINT_YOLU
+                        akış checkpoint yolu (Bronze'dan ayrı)
+  --tek-sefer           mevcut Kafka verisini availableNow ile işle ve çık
+                        (doğrulama için)
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'is/akis_iskelet.py', CRLF will be replaced by LF the next time Git touches it
+STREAM_COMPILE_EXIT=0
+GATEWAY_COMPILE_EXIT=0
+CLI_HELP_EXIT=0
+DIFF_CHECK_EXIT=0
+PREFLIGHT_END=2026-12-08T21:55:28.2976154+03:00
+usage: akis_iskelet.py [-h] --sablon {log,satis,iot,haber}
+                       [--cikti {konsol,s3,bronze,mongo,elasticsearch}]
+                       [--konu KONU] [--starting-offsets {latest,earliest}]
+                       [--bronze-yolu BRONZE_YOLU]
+                       [--checkpoint-yolu CHECKPOINT_YOLU] [--hedef HEDEF]
+                       [--sink-gateway SINK_GATEWAY] [--tek-sefer]
+
+options:
+  -h, --help            show this help message and exit
+  --sablon {log,satis,iot,haber}
+  --cikti {konsol,s3,bronze,mongo,elasticsearch}
+                        konsol: pencere sayımı · s3: pencere Parquet · bronze:
+                        ham Kafka arşivi · mongo/elasticsearch: test sink
+  --konu KONU           Kafka konusu (varsayılan şablona göre)
+  --starting-offsets {latest,earliest}
+                        checkpoint yokken başlangıç ofseti; yeniden başlatmada
+                        checkpoint kullanılır
+  --bronze-yolu BRONZE_YOLU
+                        Bronze Parquet yolu (varsayılan şablona göre)
+  --checkpoint-yolu CHECKPOINT_YOLU
+                        akış checkpoint yolu (Bronze'dan ayrı)
+  --hedef HEDEF         servis deneyi için bsm461-test-* koleksiyon/index adı
+  --sink-gateway SINK_GATEWAY
+                        dahili test sink gateway URLsi
+  --tek-sefer           mevcut Kafka verisini availableNow ile işle ve çık
+                        (doğrulama için)
+UPDATED_CLI_HELP_EXIT=0
+POST_FIX_PREFLIGHT_START=2026-12-08T22:14:28.9092228+03:00
+usage: akis_iskelet.py [-h] --sablon {log,satis,iot,haber}
+                       [--cikti {konsol,s3,bronze,mongo,elasticsearch}]
+                       [--konu KONU] [--starting-offsets {latest,earliest}]
+                       [--bronze-yolu BRONZE_YOLU]
+                       [--checkpoint-yolu CHECKPOINT_YOLU] [--hedef HEDEF]
+                       [--sink-gateway SINK_GATEWAY] [--tek-sefer]
+
+options:
+  -h, --help            show this help message and exit
+  --sablon {log,satis,iot,haber}
+  --cikti {konsol,s3,bronze,mongo,elasticsearch}
+                        konsol: pencere sayımı · s3: pencere Parquet · bronze:
+                        ham Kafka arşivi · mongo/elasticsearch: test sink
+  --konu KONU           Kafka konusu (varsayılan şablona göre)
+  --starting-offsets {latest,earliest}
+                        checkpoint yokken başlangıç ofseti; yeniden başlatmada
+                        checkpoint kullanılır
+  --bronze-yolu BRONZE_YOLU
+                        Bronze Parquet yolu (varsayılan şablona göre)
+  --checkpoint-yolu CHECKPOINT_YOLU
+                        akış checkpoint yolu (Bronze'dan ayrı)
+  --hedef HEDEF         servis deneyi için bsm461-test-* koleksiyon/index adı
+  --sink-gateway SINK_GATEWAY
+                        dahili test sink gateway URLsi
+  --tek-sefer           mevcut Kafka verisini availableNow ile işle ve çık
+                        (doğrulama için)
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'is/akis_iskelet.py', CRLF will be replaced by LF the next time Git touches it
+STREAM_COMPILE_EXIT=0 GATEWAY_COMPILE_EXIT=0 CLI_HELP_EXIT=0 DIFF_CHECK_EXIT=0
+POST_FIX_PREFLIGHT_END=2026-12-08T22:14:33.7289901+03:00

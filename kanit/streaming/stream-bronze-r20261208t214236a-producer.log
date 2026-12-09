@@ -1,0 +1,13 @@
+TOPIC_CREATE_START=2026-12-08T21:44:05.2162545+03:00
+COMMAND=docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --topic bsm461-test-stream-r20261208t214236a --partitions 1 --replication-factor 1
+Picked up JAVA_TOOL_OPTIONS: -XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0
+Created topic bsm461-test-stream-r20261208t214236a.
+TOPIC_CREATE_EXIT=0
+PRODUCER_START=2026-12-08T21:44:07.2411196+03:00
+COMMAND=docker compose exec -T araclar python /kit/araclar/uretici.py --grup B231210063 --sablon satis --konu bsm461-test-stream-r20261208t214236a --hiz 4 --sure 3 --gec-orani 0 --gec-en-fazla-dk 0 --kirli-orani 0 --tekrar-orani 0 --acks all
+%4|1796755447.648|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+→ Kafka 'bsm461-test-stream-r20261208t214236a' · acks=all · idempotent=açık
+→ Kafka 'bsm461-test-stream-r20261208t214236a' konusuna saniyede ~4 olay · geç oranı 0.0 (en fazla 0 dk) · Ctrl+C ile dur
+✓ toplam 12 olay
+PRODUCER_EXIT=0
+PRODUCER_END=2026-12-08T21:44:09.7431185+03:00

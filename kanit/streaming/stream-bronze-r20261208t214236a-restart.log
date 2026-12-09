@@ -1,0 +1,20 @@
+RESTART_START=2026-12-08T21:47:43.4528310+03:00
+COMMAND=docker compose exec -T spark /kit/bin/spark-submit /kit/is/akis_iskelet.py --sablon satis --cikti bronze --konu bsm461-test-stream-r20261208t214236a --starting-offsets earliest --bronze-yolu s3a://islenmis/_test/streaming/r20261208t214236a/bronze/ --checkpoint-yolu s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint/
+Bronze streaming explain (formatted):
+== Physical Plan ==
+* Project (2)
++- StreamingRelation (1)
+
+
+(1) StreamingRelation
+Output [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+Arguments: kafka, [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+(2) Project [codegen id : 1]
+Output [9]: [value#8 AS raw_value#21, cast(value#8 as string) AS raw_payload#22, key#7 AS kafka_key#23, topic#9 AS kafka_topic#24, partition#10 AS kafka_partition#25, offset#11L AS kafka_offset#26L, timestamp#12 AS kafka_timestamp#27, timestampType#13 AS kafka_timestamp_type#28, 2026-12-08 18:47:51.706785 AS archived_at#29]
+Input [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+
+18:47:53 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Bronze arşivi: s3a://islenmis/_test/streaming/r20261208t214236a/bronze/
+Checkpoint: s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint/

@@ -1,0 +1,29 @@
+PREFLIGHT_START=2026-12-08T21:43:16.0364091+03:00
+OCI runtime exec failed: exec failed: unable to start container process: exec: "python": executable file not found in $PATH
+PY_COMPILE_EXIT=127
+usage: akis_iskelet.py [-h] --sablon {log,satis,iot,haber}
+                       [--cikti {konsol,s3,bronze}] [--konu KONU]
+                       [--starting-offsets {latest,earliest}]
+                       [--bronze-yolu BRONZE_YOLU]
+                       [--checkpoint-yolu CHECKPOINT_YOLU] [--tek-sefer]
+
+options:
+  -h, --help            show this help message and exit
+  --sablon {log,satis,iot,haber}
+  --cikti {konsol,s3,bronze}
+                        konsol: pencere sayımı · s3: pencere Parquet · bronze:
+                        ham Kafka arşivi
+  --konu KONU           Kafka konusu (varsayılan şablona göre)
+  --starting-offsets {latest,earliest}
+                        checkpoint yokken başlangıç ofseti; yeniden başlatmada
+                        checkpoint kullanılır
+  --bronze-yolu BRONZE_YOLU
+                        Bronze Parquet yolu (varsayılan şablona göre)
+  --checkpoint-yolu CHECKPOINT_YOLU
+                        akış checkpoint yolu (Bronze'dan ayrı)
+  --tek-sefer           mevcut Kafka verisini availableNow ile işle ve çık
+                        (doğrulama için)
+CLI_HELP_EXIT=0
+warning: in the working copy of 'is/akis_iskelet.py', CRLF will be replaced by LF the next time Git touches it
+DIFF_CHECK_EXIT=0
+PREFLIGHT_END=2026-12-08T21:43:21.0479258+03:00

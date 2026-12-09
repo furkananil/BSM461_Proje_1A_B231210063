@@ -1,0 +1,26 @@
+usage: akis_iskelet.py [-h] --sablon {log,satis,iot,haber}
+                       [--cikti {konsol,s3,bronze,mongo,elasticsearch}]
+                       [--konu KONU] [--starting-offsets {latest,earliest}]
+                       [--bronze-yolu BRONZE_YOLU]
+                       [--checkpoint-yolu CHECKPOINT_YOLU] [--hedef HEDEF]
+                       [--sink-gateway SINK_GATEWAY] [--tek-sefer]
+
+options:
+  -h, --help            show this help message and exit
+  --sablon {log,satis,iot,haber}
+  --cikti {konsol,s3,bronze,mongo,elasticsearch}
+                        konsol: pencere sayımı · s3: pencere Parquet · bronze:
+                        ham Kafka arşivi · mongo/elasticsearch: test sink
+  --konu KONU           Kafka konusu (varsayılan şablona göre)
+  --starting-offsets {latest,earliest}
+                        checkpoint yokken başlangıç ofseti; yeniden başlatmada
+                        checkpoint kullanılır
+  --bronze-yolu BRONZE_YOLU
+                        Bronze Parquet yolu (varsayılan şablona göre)
+  --checkpoint-yolu CHECKPOINT_YOLU
+                        akış checkpoint yolu (Bronze'dan ayrı)
+  --hedef HEDEF         servis deneyi için bsm461-test-* koleksiyon/index adı
+  --sink-gateway SINK_GATEWAY
+                        dahili test sink gateway URLsi
+  --tek-sefer           mevcut Kafka verisini availableNow ile işle ve çık
+                        (doğrulama için)

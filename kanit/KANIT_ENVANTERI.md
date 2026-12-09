@@ -66,3 +66,10 @@ Durumlar: **Yeni yakalandı** = bu turda gerçekten elde edilip dosyaya yazıld�
 - `batch/bronze-isolated-r20261207t2257a1-run1..run4.stdout.log` ham Spark stdout'ları; `batch/bronze-isolated-r20261207t2257a1-explain.txt` formatted Silver/Gold planlarıdır.
 - Spark UI canlı görüntüsü sohbette yakalandı; yerel PNG dosyası eksik kanıt olarak işaretlendi.
 - Üretim karantina/Silver/Gold ve `tablolar/_dogrulama` Delta sürümleri değişmedi.
+
+## 2026-12-08 — İzole Kafka → Structured Streaming → Bronze → servis doğrulaması
+- `streaming/stream-bronze-r20261208t214236a.md` planı, zamanları, sayaçları, gerçek ölçümleri, sınırları ve kod değişikliklerini içerir.
+- `streaming/stream-bronze-r20261208t214236a-producer.log`, `...-spark.log`, `...-verification.log`, `...-restart.log`, `stream-sinks-r20261208t214236a-{preflight,targets-precheck,mongo,elasticsearch,mongo-replay,elasticsearch-replay}.log` ham stdout ve explain kanıtlarıdır.
+- Spark UI canlı görüntüsü CUA'da yakalandı ancak yerel PNG/JPEG dosyası üretilemedi; `streaming/stream-bronze-r20261208t214236a-ui-capture.txt` yakalama zamanlarını içerir. Bu dosya eksik kanıt olarak işaretlenmiştir.
+- Son mutabakat: Kafka=Bronze=Mongo=ES=12; her hedefte 12 benzersiz offset/ID. Bronze restart/replay sayısı artmadı. Üretim Bronze/checkpoint 0 nesne, korunan Delta sürümleri sabit.
+- Yük/tepe, geç olay, alarm, sink retry hatası, saklama ve servis SLA senaryoları test edilmedi.

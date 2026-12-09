@@ -1,0 +1,29 @@
+ES_REPLAY_PRECHECK=2026-12-08T22:17:08.0902275+03:00
+ES_INDEX_EXISTS True
+ES_COUNT_BEFORE_REPLAY 12
+ES_SAMPLE {'kafka_topic': 'bsm461-test-stream-r20261208t214236a', 'kafka_partition': 0, 'kafka_offset': 0, 'raw_payload': '{"olay_zamani": "2026-12-08T18:44:07.640Z", "siparis_id": "S000000001", "magaza_id": 18, "urun_id": 7, "adet": 2, "birim_fiyat": 628.71, "tur": "satis"}', 'doc_id': 'bsm461-test-stream-r20261208t214236a:0:0', 'test_run': 'bsm461-test-stream-r20261208t214236a'}
+REPLAY_CHECKPOINT_KEYS []
+ES_REPLAY_COMMAND_START=2026-12-08T22:17:09.7224278+03:00
+elasticsearch sink explain (formatted):
+== Physical Plan ==
+* Project (2)
++- StreamingRelation (1)
+
+
+(1) StreamingRelation
+Output [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+Arguments: kafka, [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+(2) Project [codegen id : 1]
+Output [6]: [topic#9 AS kafka_topic#21, partition#10 AS kafka_partition#22, offset#11L AS kafka_offset#23L, cast(value#8 as string) AS raw_payload#24, concat_ws(:, topic#9, cast(partition#10 as string), cast(offset#11L as string)) AS doc_id#29, bsm461-test-stream-r20261208t214236a AS test_run#35]
+Input [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+
+19:17:20 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Sink: elasticsearch target=bsm461-test-stream-r20261208t214236a
+Checkpoint: s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint-elasticsearch-replay/
+SINK_BATCH batch_id=0 rows=12 accepted=12 upserted_or_matched=12 attempt=1
+ES_REPLAY_EXIT=0
+ES_COUNT_AFTER_REPLAY 12
+ES_UNIQUE_DOC_IDS_AFTER_REPLAY 12
+ES_REPLAY_END=2026-12-08T22:17:26.5001890+03:00

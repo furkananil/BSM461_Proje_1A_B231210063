@@ -1,0 +1,5 @@
+PREFLIGHT_RETRY_START=2026-12-08T21:43:35.6043258+03:00
+PY_COMPILE_EXIT=0
+warning: in the working copy of 'is/akis_iskelet.py', CRLF will be replaced by LF the next time Git touches it
+DIFF_CHECK_EXIT=0
+PREFLIGHT_RETRY_END=2026-12-08T21:43:36.1259036+03:00

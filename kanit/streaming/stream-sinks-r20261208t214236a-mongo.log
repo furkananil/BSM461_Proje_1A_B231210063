@@ -1,0 +1,38 @@
+MONGO_SINK_START=2026-12-08T22:13:05.4171557+03:00
+COMMAND=docker compose exec -T spark /kit/bin/spark-submit /kit/is/akis_iskelet.py --sablon satis --cikti mongo --konu bsm461-test-stream-r20261208t214236a --starting-offsets earliest --tek-sefer --hedef bsm461-test-stream-r20261208t214236a --sink-gateway http://araclar:8765 --checkpoint-yolu s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint-mongo/
+19:13:11 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Traceback (most recent call last):
+  File "/kit/is/akis_iskelet.py", line 92, in <module>
+    ).withColumn("doc_id", F.concat_ws(":", F.col("topic"), F.col("partition").cast("string"), F.col("offset").cast("string")))
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/dataframe.py", line 5176, in withColumn
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 185, in deco
+pyspark.errors.exceptions.captured.AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column or function parameter with name `topic` cannot be resolved. Did you mean one of the following? [`kafka_topic`, `raw_payload`, `kafka_offset`, `kafka_partition`].;
+'Project [kafka_topic#21, kafka_partition#22, kafka_offset#23L, raw_payload#24, concat_ws(:, 'topic, cast('partition as string), cast('offset as string)) AS doc_id#29]
++- Project [topic#9 AS kafka_topic#21, partition#10 AS kafka_partition#22, offset#11L AS kafka_offset#23L, cast(value#8 as string) AS raw_payload#24]
+   +- StreamingRelationV2 org.apache.spark.sql.kafka010.KafkaSourceProvider@52555881, kafka, org.apache.spark.sql.kafka010.KafkaSourceProvider$KafkaTable@5c6d2114, [startingOffsets=earliest, kafka.bootstrap.servers=kafka:29092, subscribe=bsm461-test-stream-r20261208t214236a], [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13], StreamingRelation DataSource(org.apache.spark.sql.SparkSession@2152a1b5,kafka,List(),None,List(),None,Map(kafka.bootstrap.servers -> kafka:29092, subscribe -> bsm461-test-stream-r20261208t214236a, startingOffsets -> earliest),None), kafka, [key#0, value#1, topic#2, partition#3, offset#4L, timestamp#5, timestampType#6]
+
+MONGO_SINK_EXIT=1
+MONGO_SINK_END=2026-12-08T22:13:24.6759401+03:00
+MONGO_SINK_RETRY_START=2026-12-08T22:14:49.3534662+03:00
+mongo sink explain (formatted):
+== Physical Plan ==
+* Project (2)
++- StreamingRelation (1)
+
+
+(1) StreamingRelation
+Output [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+Arguments: kafka, [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+(2) Project [codegen id : 1]
+Output [6]: [topic#9 AS kafka_topic#21, partition#10 AS kafka_partition#22, offset#11L AS kafka_offset#23L, cast(value#8 as string) AS raw_payload#24, concat_ws(:, topic#9, cast(partition#10 as string), cast(offset#11L as string)) AS doc_id#29, bsm461-test-stream-r20261208t214236a AS test_run#35]
+Input [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+
+19:15:01 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Sink: mongo target=bsm461-test-stream-r20261208t214236a
+Checkpoint: s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint-mongo/
+SINK_BATCH batch_id=0 rows=12 accepted=12 upserted_or_matched=12 attempt=1
+MONGO_SINK_RETRY_EXIT=0
+MONGO_SINK_RETRY_END=2026-12-08T22:15:07.1784067+03:00

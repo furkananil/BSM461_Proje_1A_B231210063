@@ -1,0 +1,29 @@
+MONGO_REPLAY_PRECHECK=2026-12-08T22:15:49.2359796+03:00
+MONGO_COUNT_BEFORE_REPLAY 12
+MONGO_UNIQUE_DOC_IDS 12
+MONGO_TARGET bsm461_test.bsm461-test-stream-r20261208t214236a
+REPLAY_CHECKPOINT_KEYS []
+MONGO_REPLAY_COMMAND_START=2026-12-08T22:15:51.2953393+03:00
+mongo sink explain (formatted):
+== Physical Plan ==
+* Project (2)
++- StreamingRelation (1)
+
+
+(1) StreamingRelation
+Output [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+Arguments: kafka, [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+(2) Project [codegen id : 1]
+Output [6]: [topic#9 AS kafka_topic#21, partition#10 AS kafka_partition#22, offset#11L AS kafka_offset#23L, cast(value#8 as string) AS raw_payload#24, concat_ws(:, topic#9, cast(partition#10 as string), cast(offset#11L as string)) AS doc_id#29, bsm461-test-stream-r20261208t214236a AS test_run#35]
+Input [7]: [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13]
+
+
+19:16:04 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Sink: mongo target=bsm461-test-stream-r20261208t214236a
+Checkpoint: s3a://islenmis/_test/streaming/r20261208t214236a/checkpoint-mongo-replay/
+SINK_BATCH batch_id=0 rows=12 accepted=12 upserted_or_matched=12 attempt=1
+MONGO_REPLAY_EXIT=0
+MONGO_COUNT_AFTER_REPLAY 12
+MONGO_UNIQUE_DOC_IDS_AFTER_REPLAY 12
+MONGO_REPLAY_END=2026-12-08T22:16:10.2417660+03:00

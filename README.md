@@ -294,3 +294,19 @@ Kit **tek bilgisayarda** çalışmak için sadeleştirildi. Gerçek bir sistemde
 - Spark `local[*]` kipinde: sürücü ve yürütücüler aynı süreçte; gerçek küme yok (H6).
 - Elasticsearch **tek düğüm, replika 0**: küme sarı ya da yeşil görünür, ama kopyası yoktur (H8, H3).
 - Güvenlik **kapalı**: şifre ve TLS yok. Asla internete açık bir makinede böyle çalıştırmayın.
+
+### İzole MongoDB ve Elasticsearch streaming sink deneyi
+
+Akış işi, test topic’ini Spark Structured Streaming ile okuyup ayrı `bsm461-test-*` hedeflerine yazabilir. `araclar/servis_sink_gateway.py` yalnızca dahili Docker ağına açılan test gateway’idir; MongoDB `bsm461_test` veritabanındaki run-specific koleksiyona, Elasticsearch run-specific index’e topic/partition/offset kaynaklı deterministic ID ile upsert yapar. Her sink kendi checkpoint’ini kullanır. Sink hata verirse Spark batch’i yeniden dener; aynı ID ile tekrar yazım kayıtları çoğaltmaz. Gateway yalnızca `bsm461-test-*` hedef adlarına izin verir.
+
+```bash
+# MongoDB ve Elasticsearch'i açın; Kibana bu sink deneyi için gerekli değildir.
+docker compose --profile arama --profile servis up -d elasticsearch mongo
+
+# Araçlar konteynerindeki dahili gateway'i başlatın.
+docker compose exec -d araclar python /kit/araclar/servis_sink_gateway.py
+
+# Her sink için benzersiz run-id hedefi ve ayrı checkpoint kullanın.
+docker compose exec spark spark-submit is/akis_iskelet.py --sablon satis --cikti mongo --konu <test-topic> --starting-offsets earliest --tek-sefer --hedef bsm461-test-<run-id> --checkpoint-yolu s3a://islenmis/_test/streaming/<run-id>/checkpoint-mongo/
+docker compose exec spark spark-submit is/akis_iskelet.py --sablon satis --cikti elasticsearch --konu <test-topic> --starting-offsets earliest --tek-sefer --hedef bsm461-test-<run-id> --checkpoint-yolu s3a://islenmis/_test/streaming/<run-id>/checkpoint-elasticsearch/
+```
