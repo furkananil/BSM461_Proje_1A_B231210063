@@ -1,0 +1,87 @@
+=== MongoDB + Elasticsearch kontrollü başlatma ve readonly doğrulama | 2026-12-10T17:43:44.3594209+03:00 ===
+PROJECT=bsm461-lab-r20261210a05e1; COMPOSE_FILE=compose.isolated.yml
+=== START ===
+START_CMD=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml --profile servis --profile arama up -d mongo elasticsearch
+START_AT=2026-12-10T17:41:09.1854438+03:00; EXIT=0; FINISHED=2026-12-10T17:41:09.9772896+03:00
+Created isolated volumes: bsm461-lab-r20261210a05e1_mongo-veri, bsm461-lab-r20261210a05e1_es-veri
+=== POST START STATUS ===
+NAME                                        IMAGE                                                  COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+bsm461-lab-r20261210a05e1-araclar-1         bsm461-araclar:2                                       "sleep infinity"         araclar         7 minutes ago    Up 7 minutes              
+bsm461-lab-r20261210a05e1-elasticsearch-1   docker.elastic.co/elasticsearch/elasticsearch:8.15.3   "/bin/tini -- /usr/l…"   elasticsearch   2 minutes ago    Up 2 minutes (healthy)    0.0.0.0:19200->9200/tcp, [::]:19200->9200/tcp
+bsm461-lab-r20261210a05e1-kafka-1           apache/kafka:4.0.0                                     "/__cacert_entrypoin…"   kafka           12 minutes ago   Up 12 minutes (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-mongo-1           mongo:7.0                                              "docker-entrypoint.s…"   mongo           2 minutes ago    Up 2 minutes              0.0.0.0:12717->27017/tcp, [::]:12717->27017/tcp
+bsm461-lab-r20261210a05e1-s3-1              chrislusf/seaweedfs:4.48                               "/entrypoint.sh serv…"   s3              12 minutes ago   Up 12 minutes (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+bsm461-lab-r20261210a05e1-spark-1           apache/spark:3.5.3-scala2.12-java17-python3-ubuntu     "/opt/entrypoint.sh …"   spark           7 minutes ago    Up 7 minutes              0.0.0.0:14040->4040/tcp, [::]:14040->4040/tcp
+
+=== MONGODB PING ===
+{"ok":1}
+
+=== MONGODB DATABASE AND COLLECTION INVENTORY (NAMES ONLY) ===
+admin: ["system.version"]
+config: ["system.sessions"]
+local: ["startup_log"]
+
+=== ELASTICSEARCH CLUSTER HEALTH ===
+{"active_primary_shards": 0, "active_shards": 0, "active_shards_percent_as_number": 100.0, "cluster_name": "docker-cluster", "delayed_unassigned_shards": 0, "initializing_shards": 0, "number_of_data_nodes": 1, "number_of_in_flight_fetch": 0, "number_of_nodes": 1, "number_of_pending_tasks": 0, "relocating_shards": 0, "status": "green", "task_max_waiting_in_queue_millis": 0, "timed_out": false, "unassigned_shards": 0}
+
+=== ELASTICSEARCH INDICES AND ALIASES (READ ONLY) ===
+indices=[]
+aliases=[]
+
+=== ACTUAL DATABASE CONTAINER MOUNTS ===
+/bsm461-lab-r20261210a05e1-mongo-1 [{"Type":"volume","Name":"bsm461-lab-r20261210a05e1_mongo-veri","Source":"/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_mongo-veri/_data","Destination":"/data/db","Driver":"local","Mode":"rw","RW":true,"Propagation":""},{"Type":"volume","Name":"18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5","Source":"/var/lib/docker/volumes/18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5/_data","Destination":"/data/configdb","Driver":"local","Mode":"","RW":true,"Propagation":""}]
+/bsm461-lab-r20261210a05e1-elasticsearch-1 [{"Type":"volume","Name":"bsm461-lab-r20261210a05e1_es-veri","Source":"/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_es-veri/_data","Destination":"/usr/share/elasticsearch/data","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+
+=== SPARK UI SETTINGS AND PROCESS ===
+cmd=["sleep","infinity"] ports={"4040/tcp":[{"HostIp":"0.0.0.0","HostPort":"14040"},{"HostIp":"::","HostPort":"14040"}]}
+
+  PID COMMAND
+    1 sleep infinity
+   13 [bash] <defunct>
+   14 [bash] <defunct>
+   75 [bash] <defunct>
+   76 [bash] <defunct>
+  133 ps -eo pid,args
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/urllib/request.py", line 1348, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/lib/python3.10/http/client.py", line 1283, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib/python3.10/http/client.py", line 1329, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.10/http/client.py", line 1278, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.10/http/client.py", line 1038, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.10/http/client.py", line 976, in send
+    self.connect()
+  File "/usr/lib/python3.10/http/client.py", line 942, in connect
+    self.sock = self._create_connection(
+  File "/usr/lib/python3.10/socket.py", line 845, in create_connection
+    raise err
+  File "/usr/lib/python3.10/socket.py", line 833, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib/python3.10/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+  File "/usr/lib/python3.10/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.10/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+  File "/usr/lib/python3.10/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.10/urllib/request.py", line 1377, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+  File "/usr/lib/python3.10/urllib/request.py", line 1351, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+
+=== SPARK EXISTING LOGS (LAST 60 LINES) ===
+
+=== END ===

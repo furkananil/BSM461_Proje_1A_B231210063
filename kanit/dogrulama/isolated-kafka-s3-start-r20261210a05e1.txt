@@ -1,0 +1,84 @@
+PRESTART_AT=2026-12-10T17:30:48.8950997+03:00
+PROJECT=bsm461-lab-r20261210a05e1
+PORTS_CHECKED=19092,18333,14040,19200,15601,12717
+PORTS_BUSY=
+CONFIG_PROJECT=bsm461-lab-r20261210a05e1
+CONFIG_SERVICES=araclar,elasticsearch,kafka,kibana,mongo,s3,s3-kur,spark
+CONFIG_VOLUMES=bsm461-lab-r20261210a05e1_es-veri,bsm461-lab-r20261210a05e1_kafka-veri,bsm461-lab-r20261210a05e1_mongo-veri,bsm461-lab-r20261210a05e1_s3-veri,bsm461-lab-r20261210a05e1_spark-ivy
+CONFIG_PORTS=12717,14040,15601,18333,19092,19200
+EXISTING_ISOLATED_VOLUMES=
+EXISTING_ISOLATED_CONTAINERS=
+EXISTING_ISOLATED_NETWORKS=
+OLD_VOLUME_MATCHES=
+START_COMMAND_AT=2026-12-10T17:30:51.1986414+03:00
+ Network bsm461-lab-r20261210a05e1_default Creating 
+ Network bsm461-lab-r20261210a05e1_default Created 
+ Volume bsm461-lab-r20261210a05e1_kafka-veri Creating 
+ Volume bsm461-lab-r20261210a05e1_kafka-veri Created 
+ Volume bsm461-lab-r20261210a05e1_s3-veri Creating 
+ Volume bsm461-lab-r20261210a05e1_s3-veri Created 
+ Container bsm461-lab-r20261210a05e1-s3-1 Creating 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Creating 
+ Container bsm461-lab-r20261210a05e1-s3-1 Created 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Created 
+ Container bsm461-lab-r20261210a05e1-s3-1 Starting 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Starting 
+ Container bsm461-lab-r20261210a05e1-s3-1 Started 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Started 
+START_COMMAND_EXIT=0
+START_COMMAND_END=2026-12-10T17:30:58.3875041+03:00
+NAME                                IMAGE                      COMMAND                  SERVICE   CREATED        STATUS                                     PORTS
+bsm461-lab-r20261210a05e1-kafka-1   apache/kafka:4.0.0         "/__cacert_entrypoin…"   kafka     1 second ago   Up Less than a second (health: starting)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-s3-1      chrislusf/seaweedfs:4.48   "/entrypoint.sh serv…"   s3        1 second ago   Up Less than a second (health: starting)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+HEALTH_POLL=1 AT=2026-12-10T17:31:25.3976747+03:00 KAFKA=healthy S3=healthy
+NAME                                IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+bsm461-lab-r20261210a05e1-kafka-1   apache/kafka:4.0.0         "/__cacert_entrypoin…"   kafka     28 seconds ago   Up 27 seconds (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-s3-1      chrislusf/seaweedfs:4.48   "/entrypoint.sh serv…"   s3        28 seconds ago   Up 27 seconds (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+FINAL_READONLY_CHECK=2026-12-10T17:33:53.7224750+03:00
+NAME                                IMAGE                      COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+bsm461-lab-r20261210a05e1-kafka-1   apache/kafka:4.0.0         "/__cacert_entrypoin…"   kafka     2 minutes ago   Up 2 minutes (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-s3-1      chrislusf/seaweedfs:4.48   "/entrypoint.sh serv…"   s3        2 minutes ago   Up 2 minutes (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+KAFKA_INSPECT=running|healthy|/bsm461-lab-r20261210a05e1-kafka-1|map[bsm461-lab-r20261210a05e1_default:0x29bdf3f86fc0]
+S3_INSPECT=running|healthy|/bsm461-lab-r20261210a05e1-s3-1|map[bsm461-lab-r20261210a05e1_default:0x3c4dbceb4120]
+/bsm461-lab-r20261210a05e1-kafka-1 volume=bsm461-lab-r20261210a05e1_kafka-veri:/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_kafka-veri/_data->/var/lib/kafka/data;volume=9961d489ce745c76c604a7b3407436587602e06dfc0be6c0ea2b34945eace559:/var/lib/docker/volumes/9961d489ce745c76c604a7b3407436587602e06dfc0be6c0ea2b34945eace559/_data->/etc/kafka/secrets;volume=c21ccd6a76687e7f5c2d30842ecda7de0aa120f57c982dbc46fa48e058eeb6b3:/var/lib/docker/volumes/c21ccd6a76687e7f5c2d30842ecda7de0aa120f57c982dbc46fa48e058eeb6b3/_data->/mnt/shared/config;
+/bsm461-lab-r20261210a05e1-s3-1 volume=bsm461-lab-r20261210a05e1_s3-veri:/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_s3-veri/_data->/data;bind=:/run/desktop/mnt/host/c/Users/LENOVO/Desktop/baslangic_kiti/bsm461-proje-kit/araclar/s3.json->/etc/seaweedfs/s3.json;
+0b885ee86a4770741ae8d1118ec865f8f2e30883461687a227cfeda7d4760775
+24e723c71c86556a1019ae69ea23dde25185010152298a070f40514ae779ee3a
+37efaf37f3a5177bd3afbe1757e0fa0c17e0c916f1dccae409a926486e168010
+46a0d23f7ed058db5a1e72ab1398b488adfe1ae876ae6f2ba350864415a08417
+9961d489ce745c76c604a7b3407436587602e06dfc0be6c0ea2b34945eace559
+a22f4bb875314cef715a552f4e6a36c4efba887fceb628bb7abdc54dcdc0b822
+b4847b7b0a9bfedbbb8011cc08f69176e5fa0de3bb1275470552c945fbd20d26
+bsm461-lab-r20261210a05e1_kafka-veri
+bsm461-lab-r20261210a05e1_s3-veri
+bsm461_es-veri
+bsm461_kafka-veri
+bsm461_mongo-veri
+bsm461_s3-veri
+bsm461_spark-ivy
+c4da5cabc11070bc09532d75d28253682eb36e9e13770eeb630bfb0946d052ec
+c21ccd6a76687e7f5c2d30842ecda7de0aa120f57c982dbc46fa48e058eeb6b3
+cefeb073f19b3b45f156ec2a061072a13385b2d7123884e3963be533a35eead4
+d56c35e5322550a70b6a787a41b8f4f76a099e7b67edc16a9ba6247f4f27de61
+db434ad0bf8165466ee73a2d4cb3023bfd700fd035cf0c753a6e6117bcc5c23b
+fc1c17c612e1dd67e1a6695c932611f8116df0b80f0a16bbc69a0093e5a32f49
+bridge
+bsm461-lab-r20261210a05e1_default
+bsm461_default
+host
+none
+PORT=19092 LISTENING=True OWNER=30528,32028
+PORT=18333 LISTENING=True OWNER=30528,32028
+PORT=14040 LISTENING=False OWNER=
+PORT=19200 LISTENING=False OWNER=
+PORT=15601 LISTENING=False OWNER=
+PORT=12717 LISTENING=False OWNER=
+bsm461-lab-r20261210a05e1-s3-1|Up 3 minutes (healthy)
+bsm461-lab-r20261210a05e1-kafka-1|Up 3 minutes (healthy)
+bsm461-es|Exited (143) 43 hours ago
+bsm461-mongo|Exited (0) 43 hours ago
+bsm461-spark|Exited (137) 43 hours ago
+bsm461-s3-kur|Exited (0) 44 hours ago
+bsm461-araclar|Exited (137) 43 hours ago
+bsm461-s3|Exited (137) 43 hours ago
+bsm461-kafka|Exited (143) 43 hours ago

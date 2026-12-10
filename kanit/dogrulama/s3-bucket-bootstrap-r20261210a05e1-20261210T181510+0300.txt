@@ -1,0 +1,31 @@
+AŞAMA 1.1 — İzole S3 bucket başlangıç yapılandırması
+PROJECT=bsm461-lab-r20261210a05e1
+COMPOSE=compose.isolated.yml
+PRECHECK_AT=2026-12-10T18:15:11.6644385+03:00
+COMMAND=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml exec -T araclar python -c <readonly S3 health+bucket listing>
+EXIT=0
+S3_HEALTH={"IsLeader": true, "Leader": "172.19.0.3:9333.19333", "MaxVolumeId": 7}
+INITIAL_BUCKETS=[]
+INITIAL_OBJECT_COUNT=0 (bucket list is empty)
+
+=== CREATE_AND_VERIFY 2026-12-10T18:15:40.5080231+03:00 ===
+COMMAND=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml exec -T araclar python -c <create exact buckets; relist; object inventory>
+EXIT=0
+PRECREATE_HEALTH={"IsLeader": true, "Leader": "172.19.0.3:9333.19333", "MaxVolumeId": 7}
+PRECREATE_BUCKETS=[]
+CREATE_BUCKET ham HTTPStatusCode=200
+CREATE_BUCKET islenmis HTTPStatusCode=200
+CREATE_BUCKET tablolar HTTPStatusCode=200
+FINAL_BUCKETS=["ham", "islenmis", "tablolar"]
+FINAL_OBJECTS bucket=ham count=0 bytes=0
+FINAL_OBJECTS bucket=islenmis count=0 bytes=0
+FINAL_OBJECTS bucket=tablolar count=0 bytes=0
+
+
+=== FINAL_READONLY_S3_CHECK 2026-12-10T18:16:02.9160502+03:00 ===
+COMMAND=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml exec -T araclar python -c <health+bucket list>
+EXIT=0
+FINAL_HEALTH={"IsLeader": true, "Leader": "172.19.0.3:9333.19333", "MaxVolumeId": 7}
+FINAL_BUCKETS=["ham", "islenmis", "tablolar"]
+EXPECTED_SET_MATCH=True
+

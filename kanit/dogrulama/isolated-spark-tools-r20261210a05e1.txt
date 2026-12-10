@@ -1,0 +1,91 @@
+STAGE_START=2026-12-10T17:35:52.2927802+03:00
+PROJECT=bsm461-lab-r20261210a05e1
+COMPOSE_FILE=compose.isolated.yml
+NAME                                IMAGE                      COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+bsm461-lab-r20261210a05e1-kafka-1   apache/kafka:4.0.0         "/__cacert_entrypoin…"   kafka     4 minutes ago   Up 4 minutes (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-s3-1      chrislusf/seaweedfs:4.48   "/entrypoint.sh serv…"   s3        4 minutes ago   Up 4 minutes (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+KAFKA=running|healthy
+S3=running|healthy
+START_SPARK_ARACILAR_AT=2026-12-10T17:35:52.6089165+03:00
+ Volume bsm461-lab-r20261210a05e1_spark-ivy Creating 
+ Volume bsm461-lab-r20261210a05e1_spark-ivy Created 
+ Container bsm461-lab-r20261210a05e1-s3-1 Running 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Running 
+ Container bsm461-lab-r20261210a05e1-spark-1 Creating 
+ Container bsm461-lab-r20261210a05e1-araclar-1 Creating 
+ Container bsm461-lab-r20261210a05e1-araclar-1 Created 
+ Container bsm461-lab-r20261210a05e1-spark-1 Created 
+ Container bsm461-lab-r20261210a05e1-s3-1 Waiting 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Waiting 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Waiting 
+ Container bsm461-lab-r20261210a05e1-s3-1 Waiting 
+ Container bsm461-lab-r20261210a05e1-s3-1 Healthy 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Healthy 
+ Container bsm461-lab-r20261210a05e1-spark-1 Starting 
+ Container bsm461-lab-r20261210a05e1-kafka-1 Healthy 
+ Container bsm461-lab-r20261210a05e1-s3-1 Healthy 
+ Container bsm461-lab-r20261210a05e1-araclar-1 Starting 
+ Container bsm461-lab-r20261210a05e1-araclar-1 Started 
+ Container bsm461-lab-r20261210a05e1-spark-1 Started 
+START_SPARK_ARACILAR_EXIT=0
+START_SPARK_ARACILAR_END=2026-12-10T17:35:53.8440067+03:00
+NAME                                  IMAGE                                                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+bsm461-lab-r20261210a05e1-araclar-1   bsm461-araclar:2                                     "sleep infinity"         araclar   2 seconds ago   Up Less than a second    
+bsm461-lab-r20261210a05e1-kafka-1     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     4 minutes ago   Up 4 minutes (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-s3-1        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        4 minutes ago   Up 4 minutes (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+bsm461-lab-r20261210a05e1-spark-1     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     2 seconds ago   Up Less than a second    0.0.0.0:14040->4040/tcp, [::]:14040->4040/tcp
+
+=== READ_ONLY_VALIDATION_AT=2026-12-10T17:39:11.2105380+03:00 ===
+COMPOSE_PROJECT=bsm461-lab-r20261210a05e1
+COMPOSE_FILE=compose.isolated.yml
+=== COMPOSE_PS_ALL ===
+NAME                                  IMAGE                                                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+bsm461-lab-r20261210a05e1-araclar-1   bsm461-araclar:2                                     "sleep infinity"         araclar   3 minutes ago   Up 3 minutes             
+bsm461-lab-r20261210a05e1-kafka-1     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     8 minutes ago   Up 8 minutes (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-s3-1        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        8 minutes ago   Up 8 minutes (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+bsm461-lab-r20261210a05e1-spark-1     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     3 minutes ago   Up 3 minutes             0.0.0.0:14040->4040/tcp, [::]:14040->4040/tcp
+
+=== SPARK_VERSION ===
+Welcome to
+      ____              __
+     / __/__  ___ _____/ /__
+    _\ \/ _ \/ _ `/ __/  '_/
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.3
+      /_/
+                        
+Using Scala version 2.12.18, OpenJDK 64-Bit Server VM, 17.0.12
+Branch HEAD
+Compiled by user haejoon.lee on 2024-09-09T05:20:05Z
+Revision 32232e9ed33bb16b93ad58cfde8b82e0f07c0970
+Url https://github.com/apache/spark
+Type --help for more information.
+
+=== TOOLS_PYTHON_AND_DEPENDENCIES ===
+3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]
+{'boto3': True, 'botocore': True, 'confluent_kafka': True, 'pymongo': True, 'elasticsearch': True, 'pyspark': False, 'requests': False}
+boto3=1.35.54
+confluent_kafka=2.6.1
+
+=== TOOLS_S3_HEALTH_AND_BUCKETS_READ_ONLY ===
+health={"IsLeader":true,"Leader":"172.19.0.3:9333.19333","MaxVolumeId":7}
+buckets={'ResponseMetadata': {'RequestId': '18EFEB5B585D0E2F3ACEA92F', 'HostId': '', 'HTTPStatusCode': 200, 'HTTPHeaders': {'accept-ranges': 'bytes', 'content-length': '220', 'content-type': 'application/xml', 'server': 'SeaweedFS 30GB 4.48', 'x-amz-request-id': '18EFEB5B585D0E2F3ACEA92F', 'date': 'Thu, 10 Dec 2026 14:39:13 GMT'}, 'RetryAttempts': 0}, 'Buckets': [], 'Owner': {'DisplayName': 'ogrenci', 'ID': 'ogrenci'}}
+
+=== TOOLS_KAFKA_METADATA_READ_ONLY ===
+brokers=[1]
+topics=[]
+
+=== SPARK_CONNECTION_CONFIG_READ_ONLY ===
+spark.jars.packages     org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.apache.hadoop:hadoop-aws:3.3.4,io.delta:delta-spark_2.12:3.2.1
+spark.hadoop.fs.s3a.endpoint                 http://s3:8333
+spark.hadoop.fs.s3a.path.style.access        true
+45:       .option("kafka.bootstrap.servers", "kafka:29092")
+
+=== ACTUAL_SPARK_AND_TOOLS_MOUNTS ===
+/bsm461-lab-r20261210a05e1-spark-1 [{"Type":"bind","Source":"C:\\Users\\LENOVO\\Desktop\\baslangic_kiti\\bsm461-proje-kit","Destination":"/kit","Mode":"ro","RW":false,"Propagation":"rprivate"},{"Type":"bind","Source":"C:\\Users\\LENOVO\\Desktop\\baslangic_kiti\\bsm461-proje-kit\\spark-defaults.conf","Destination":"/opt/spark/conf/spark-defaults.conf","Mode":"ro","RW":false,"Propagation":"rprivate"},{"Type":"bind","Source":"C:\\Users\\LENOVO\\Desktop\\baslangic_kiti\\bsm461-proje-kit\\log4j2.properties","Destination":"/opt/spark/conf/log4j2.properties","Mode":"ro","RW":false,"Propagation":"rprivate"},{"Type":"volume","Name":"bsm461-lab-r20261210a05e1_spark-ivy","Source":"/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_spark-ivy/_data","Destination":"/opt/ivy","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+/bsm461-lab-r20261210a05e1-araclar-1 [{"Type":"bind","Source":"C:\\Users\\LENOVO\\Desktop\\baslangic_kiti\\bsm461-proje-kit","Destination":"/kit","Mode":"ro","RW":false,"Propagation":"rprivate"}]
+
+=== SPARK_UI_READ_ONLY_GET ===
+curl: (52) Empty reply from server
+
+=== END_READ_ONLY_VALIDATION ===
+

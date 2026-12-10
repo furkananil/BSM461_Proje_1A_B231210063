@@ -1,0 +1,5 @@
+es-veri
+kafka-veri
+mongo-veri
+s3-veri
+spark-ivy

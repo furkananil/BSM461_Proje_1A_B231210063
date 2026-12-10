@@ -1,0 +1,138 @@
+# İzole BSM461 deney ortamı. Her compose komutu -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml kullanmalıdır.
+name: bsm461-lab-r20261210a05e1
+
+services:
+  kafka:
+    image: apache/kafka:4.0.0
+    ports:
+      - "19092:19092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx512m"
+      JAVA_TOOL_OPTIONS: "-XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0"
+    volumes:
+      - kafka-veri:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  s3:
+    image: chrislusf/seaweedfs:4.48
+    command: >
+      server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+      -master.volumeSizeLimitMB=1024 -volume.max=0
+    ports:
+      - "18333:8333"
+    volumes:
+      - s3-veri:/data
+      - ./araclar/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  s3-kur:
+    build: ./araclar
+    image: bsm461-araclar:2
+    command: ["python", "/kit/araclar/kova_kur.py"]
+    volumes:
+      - .:/kit:ro
+    depends_on:
+      s3:
+        condition: service_healthy
+    restart: "no"
+
+  spark:
+    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    user: root
+    command: ["sleep", "infinity"]
+    working_dir: /kit
+    ports:
+      - "14040:4040"
+    environment:
+      PATH: "/kit/bin:/opt/spark/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      JAVA_TOOL_OPTIONS: "-XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0"
+    volumes:
+      - .:/kit:ro
+      - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./log4j2.properties:/opt/spark/conf/log4j2.properties:ro
+      - spark-ivy:/opt/ivy
+    depends_on:
+      kafka:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+
+  araclar:
+    build: ./araclar
+    image: bsm461-araclar:2
+    command: ["sleep", "infinity"]
+    working_dir: /kit
+    volumes:
+      - .:/kit:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    profiles: ["arama", "pano"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms768m -Xmx768m -XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0"
+      CLI_JAVA_OPTS: "-XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0"
+    ports:
+      - "19200:9200"
+    volumes:
+      - es-veri:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q -E '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    profiles: ["pano"]
+    environment:
+      ELASTICSEARCH_HOSTS: "http://elasticsearch:9200"
+    ports:
+      - "15601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:7.0
+    profiles: ["servis"]
+    ports:
+      - "12717:27017"
+    volumes:
+      - mongo-veri:/data/db
+      - mongo-configdb-veri:/data/configdb
+
+volumes:
+  mongo-veri: {}
+  mongo-configdb-veri: {}
+  kafka-veri: {}
+  s3-veri: {}
+  spark-ivy: {}
+  es-veri: {}

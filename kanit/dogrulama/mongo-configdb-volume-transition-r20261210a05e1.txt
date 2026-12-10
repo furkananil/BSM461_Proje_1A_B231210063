@@ -1,0 +1,156 @@
+=== PRE_STOP_SOURCE_INVENTORY 2026-12-10T17:50:08.8001857+03:00 ===
+container=/bsm461-lab-r20261210a05e1-mongo-1 status=running
+MOUNTS=[{"Type":"volume","Name":"bsm461-lab-r20261210a05e1_mongo-veri","Source":"/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_mongo-veri/_data","Destination":"/data/db","Driver":"local","Mode":"rw","RW":true,"Propagation":""},{"Type":"volume","Name":"18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5","Source":"/var/lib/docker/volumes/18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5/_data","Destination":"/data/configdb","Driver":"local","Mode":"","RW":true,"Propagation":""}]
+ANONYMOUS_VOLUME_METADATA=
+[
+  "[",
+  "    {",
+  "        \"CreatedAt\": \"2026-12-10T14:41:09Z\",",
+  "        \"Driver\": \"local\",",
+  "        \"Labels\": {",
+  "            \"com.docker.volume.anonymous\": \"\"",
+  "        },",
+  "        \"Mountpoint\": \"/var/lib/docker/volumes/18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5/_data\",",
+  "        \"Name\": \"18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5\",",
+  "        \"Options\": null,",
+  "        \"Scope\": \"local\"",
+  "    }",
+  "]"
+]
+READ_ONLY_FILE_INVENTORY=
+
+STOP_NOT_YET_ISSUED=true
+
+=== PRE_STOP_SOURCE_INVENTORY_RETRY 2026-12-10T17:50:47.1658048+03:00 ===
+container=bsm461-lab-r20261210a05e1-mongo-1 status=running
+root_metadata=999:999 mode=755 bytes=4096 type=directory
+entry_count=0 file_count=0 total_file_bytes=0
+entries=
+
+files=
+
+hashes=
+
+volume_name=18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5 created=12/10/2026 14:41:09 driver=local labels={"com.docker.volume.anonymous":""}
+stop_not_yet_issued=true
+
+
+=== GRACEFUL_MONGO_STOP ===
+started_at=2026-12-10T17:51:08.0004817+03:00
+state_before=running
+command=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml stop -t 60 mongo
+exit=0
+output= Container bsm461-lab-r20261210a05e1-mongo-1 Stopping 
+ Container bsm461-lab-r20261210a05e1-mongo-1 Stopped 
+state_after=exited
+post_stop_compose_ps=
+NAME                                        IMAGE                                                  COMMAND                  SERVICE         CREATED          STATUS                              PORTS
+bsm461-lab-r20261210a05e1-araclar-1         bsm461-araclar:2                                       "sleep infinity"         araclar         15 minutes ago   Up 15 minutes                       
+bsm461-lab-r20261210a05e1-elasticsearch-1   docker.elastic.co/elasticsearch/elasticsearch:8.15.3   "/bin/tini -- /usr/l…"   elasticsearch   10 minutes ago   Up 9 minutes (healthy)              0.0.0.0:19200->9200/tcp, [::]:19200->9200/tcp
+bsm461-lab-r20261210a05e1-kafka-1           apache/kafka:4.0.0                                     "/__cacert_entrypoin…"   kafka           20 minutes ago   Up 20 minutes (healthy)             0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-mongo-1           mongo:7.0                                              "docker-entrypoint.s…"   mongo           10 minutes ago   Exited (0) Less than a second ago   
+bsm461-lab-r20261210a05e1-s3-1              chrislusf/seaweedfs:4.48                               "/entrypoint.sh serv…"   s3              20 minutes ago   Up 20 minutes (healthy)             0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+bsm461-lab-r20261210a05e1-spark-1           apache/spark:3.5.3-scala2.12-java17-python3-ubuntu     "/opt/entrypoint.sh …"   spark           15 minutes ago   Up 15 minutes                       0.0.0.0:14040->4040/tcp, [::]:14040->4040/tcp
+
+
+=== POST_STOP_SOURCE_INVENTORY_READONLY 2026-12-10T17:52:56.4753043+03:00 ===
+source=18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e mounted=/src:ro; helper=bsm461-araclar:2; network=none
+ROOT|uid=999|gid=999|mode=0755|size=4096|mtime_ns=1795145063000000000
+ENTRY_COUNT=0 FILE_COUNT=0 TOTAL_FILE_BYTES=0
+
+
+=== TARGET_VOLUME_CREATE 2026-12-10T17:53:17.2350251+03:00 ===
+command=docker volume create [Compose project labels] bsm461-lab-r20261210a05e1_mongo-configdb-veri
+result=bsm461-lab-r20261210a05e1_mongo-configdb-veri exit=0
+metadata=
+[
+    {
+        "CreatedAt": "2026-12-10T14:53:17Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.project": "bsm461-lab-r20261210a05e1",
+            "com.docker.compose.version": "5.3.1",
+            "com.docker.compose.volume": "mongo-configdb-veri"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_mongo-configdb-veri/_data",
+        "Name": "bsm461-lab-r20261210a05e1_mongo-configdb-veri",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+
+
+=== COPY_AND_IMMEDIATE_MANIFEST_VERIFICATION 2026-12-10T17:54:11.2284404+03:00 ===
+command=docker run --rm --network none; source volume :ro; target volume :rw; helper image bsm461-araclar:2
+COPY_EXECUTED=true copied_regular_files=0 copied_top_level_entries=0 source_read_only=true target_read_write=true
+SOURCE_MANIFEST
+ROOT|uid=999|gid=999|mode=0755|size=4096|mtime_ns=1795145063000000000
+COUNTS entries=0 files=0 total_file_bytes=0
+TARGET_MANIFEST
+ROOT|uid=999|gid=999|mode=0755|size=4096|mtime_ns=1795145063000000000
+COUNTS entries=0 files=0 total_file_bytes=0
+MANIFESTS_MATCH=True
+exit=0
+
+
+=== FINAL_VALIDATION 2026-12-10T17:56:55.2726855+03:00 ===
+RESOLVED_COMPOSE_CONFIG_MONGO=
+name: bsm461-lab-r20261210a05e1
+services:
+  mongo:
+    profiles:
+      - servis
+    image: mongo:7.0
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 27017
+        published: "12717"
+        protocol: tcp
+    volumes:
+      - type: volume
+        source: mongo-veri
+        target: /data/db
+        volume: {}
+      - type: volume
+        source: mongo-configdb-veri
+        target: /data/configdb
+        volume: {}
+networks:
+  default:
+    name: bsm461-lab-r20261210a05e1_default
+volumes:
+  mongo-configdb-veri:
+    name: bsm461-lab-r20261210a05e1_mongo-configdb-veri
+  mongo-veri:
+    name: bsm461-lab-r20261210a05e1_mongo-veri
+MONGO_PING=
+{"ok":1}
+COLLECTION_INVENTORY=
+admin: ["system.version"]
+config: ["system.sessions"]
+local: ["startup_log"]
+ACTUAL_MOUNTS=
+[{"Type":"volume","Name":"bsm461-lab-r20261210a05e1_mongo-configdb-veri","Source":"/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_mongo-configdb-veri/_data","Destination":"/data/configdb","Driver":"local","Mode":"rw","RW":true,"Propagation":""},{"Type":"volume","Name":"bsm461-lab-r20261210a05e1_mongo-veri","Source":"/var/lib/docker/volumes/bsm461-lab-r20261210a05e1_mongo-veri/_data","Destination":"/data/db","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+SOURCE_VOLUME_PRESENCE=
+Name=18ef0c3a1d615437e9f317ac0940c9f40f3cd0dacc18589ba2de878a5fed12e5 CreatedAt=2026-12-10T14:41:09Z Labels={"com.docker.volume.anonymous":""}
+TARGET_NAMED_VOLUME=
+Name=bsm461-lab-r20261210a05e1_mongo-configdb-veri CreatedAt=2026-12-10T14:53:17Z Labels={"com.docker.compose.project":"bsm461-lab-r20261210a05e1","com.docker.compose.version":"5.3.1","com.docker.compose.volume":"mongo-configdb-veri"}
+SOURCE_TARGET_READONLY_MANIFESTS=
+SOURCE
+ROOT|uid=999|gid=999|mode=0755|size=4096|mtime_ns=1795145063000000000
+COUNTS entries=0 files=0 total_file_bytes=0
+TARGET_AFTER_MONGODB_START
+ROOT|uid=999|gid=999|mode=0755|size=4096|mtime_ns=1795145063000000000
+COUNTS entries=0 files=0 total_file_bytes=0
+SOURCE_TARGET_MANIFESTS_MATCH=True
+FINAL_COMPOSE_PS=
+NAME                                        IMAGE                                                  COMMAND                  SERVICE         CREATED              STATUS                    PORTS
+bsm461-lab-r20261210a05e1-araclar-1         bsm461-araclar:2                                       "sleep infinity"         araclar         21 minutes ago       Up 21 minutes             
+bsm461-lab-r20261210a05e1-elasticsearch-1   docker.elastic.co/elasticsearch/elasticsearch:8.15.3   "/bin/tini -- /usr/l…"   elasticsearch   15 minutes ago       Up 15 minutes (healthy)   0.0.0.0:19200->9200/tcp, [::]:19200->9200/tcp
+bsm461-lab-r20261210a05e1-kafka-1           apache/kafka:4.0.0                                     "/__cacert_entrypoin…"   kafka           25 minutes ago       Up 25 minutes (healthy)   0.0.0.0:19092->19092/tcp, [::]:19092->19092/tcp
+bsm461-lab-r20261210a05e1-mongo-1           mongo:7.0                                              "docker-entrypoint.s…"   mongo           About a minute ago   Up About a minute         0.0.0.0:12717->27017/tcp, [::]:12717->27017/tcp
+bsm461-lab-r20261210a05e1-s3-1              chrislusf/seaweedfs:4.48                               "/entrypoint.sh serv…"   s3              25 minutes ago       Up 25 minutes (healthy)   0.0.0.0:18333->8333/tcp, [::]:18333->8333/tcp
+bsm461-lab-r20261210a05e1-spark-1           apache/spark:3.5.3-scala2.12-java17-python3-ubuntu     "/opt/entrypoint.sh …"   spark           21 minutes ago       Up 21 minutes             0.0.0.0:14040->4040/tcp, [::]:14040->4040/tcp
+
