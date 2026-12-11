@@ -1,10 +1,14 @@
 # BSM 461 Dönem Projesi — Şablon 2: Gerçek Zamanlı Satış ve Stok Takibi
 
-**Grup kodu:** B231210063 · **Şube:** 1A · **Üyeler:** Furkan Anıl Özdemir (B231210063), Muhammed Solmaz (B241306041) · **Ders:** BSM 461 Büyük Veriye Giriş (2026-2027 Güz)
-
 Bir mağaza zincirinin satış, iade ve stok girişi olaylarını Kafka'dan alıp Spark Structured Streaming ile
 10 saniyelik yığınlarla işleyen; kritik stoku ve mağaza başına saatlik ciroyu MongoDB, Elasticsearch ve Kibana'ya
 taşıyan; geçmiş veriyi S3 üzerinde Delta tablolarıyla analiz eden uçtan uca hat.
+
+<hr>
+<img width="1863" height="921" alt="pano" src="https://github.com/user-attachments/assets/95e85738-1ef5-4625-a081-dfabb8fc0e35" />
+<img width="1878" height="411" alt="pano-2" src="https://github.com/user-attachments/assets/cb90cb18-8d46-4292-8c05-8431d60aaae9" />
+<img width="1878" height="427" alt="pano-3" src="https://github.com/user-attachments/assets/6d947fbc-169f-4949-89da-9a5bcf752e63" />
+<hr>
 
 | Soru | Tür | Kod |
 |---|---|---|
