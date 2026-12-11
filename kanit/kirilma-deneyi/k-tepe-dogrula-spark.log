@@ -1,0 +1,16 @@
+Deney: k-tepe
+Özet tablosu: 13 satır / 13 farklı batch_id (eşitse aynı yığın iki kez yazılmamış)
+Sayıma giren tekil olay (A1): 38339  · bunların 30 sn'den geç gelenleri: 1855
+Stok hareket tablosundaki olay toplamı: 38339 · net stok hareketi: 158380 · 13 yığın
+Watermark'la atılan satır · a1_stok_k-tepe · dedupe: 0
+Watermark'la atılan satır · a2_ciro_k-tepe · dedupe: 0
+Watermark'la atılan satır · a2_ciro_k-tepe · stateStoreSave: 0
+Üreticinin gönderdiği (tekrarlar hariç): 38400
+Fark (gönderilen − sayılan): 61  → kirli kayıt filtresi + watermark'la atılan + henüz işlenmemiş
+Delta geçmişi (stok_hareket):
+  v8 2026-12-11 10:53:36 WRITE
+  v9 2026-12-11 10:53:44 WRITE
+  v10 2026-12-11 10:53:53 WRITE
+  v11 2026-12-11 10:54:05 WRITE
+  v12 2026-12-11 10:54:16 WRITE
+CIKIS=0

@@ -1,0 +1,15 @@
+Başlangıç stoğu: 500 ürün
+10:06:31 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+10:06:32 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+AKIS_BASLADI · etiket=yeniden · watermark=35 minutes · pencere=1 hour · tetik=10 seconds
+Checkpoint: s3a://islenmis/_checkpoint/akis_satis/yeniden · Delta: s3a://tablolar/satis/akis/yeniden
+[A2] yığın 1: 27 (pencere, mağaza) güncellendi
+[A1] yığın 1: 500 tekil olay · kritik ürün 0 · gecikme p95 18 s · 13.4 s
+10:07:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13599 milliseconds
+[A2] yığın 2: 31 (pencere, mağaza) güncellendi
+[A1] yığın 2: 699 tekil olay · kritik ürün 1 · gecikme p95 19 s · 9.3 s
+[A2] yığın 3: 29 (pencere, mağaza) güncellendi
+[A1] yığın 3: 450 tekil olay · kritik ürün 1 · gecikme p95 14 s · 7.9 s
+[A2] yığın 4: 32 (pencere, mağaza) güncellendi
+[A1] yığın 4: 400 tekil olay · kritik ürün 2 · gecikme p95 13 s · 7.8 s
+[A2] yığın 5: 30 (pencere, mağaza) güncellendi

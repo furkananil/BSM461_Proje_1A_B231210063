@@ -1,0 +1,16 @@
+Deney: wm1-kart
+Özet tablosu: 12 satır / 12 farklı batch_id (eşitse aynı yığın iki kez yazılmamış)
+Sayıma giren tekil olay (A1): 5779  · bunların 30 sn'den geç gelenleri: 62
+Stok hareket tablosundaki olay toplamı: 5779 · net stok hareketi: 26795 · 12 yığın
+Watermark'la atılan satır · a1_stok_wm1-kart · dedupe: 212
+Watermark'la atılan satır · a2_ciro_wm1-kart · dedupe: 221
+Watermark'la atılan satır · a2_ciro_wm1-kart · stateStoreSave: 0
+Üreticinin gönderdiği (tekrarlar hariç): 6000
+Fark (gönderilen − sayılan): 221  → kirli kayıt filtresi + watermark'la atılan + henüz işlenmemiş
+Delta geçmişi (stok_hareket):
+  v7 2026-12-11 09:59:56 WRITE
+  v8 2026-12-11 10:00:06 WRITE
+  v9 2026-12-11 10:00:15 WRITE
+  v10 2026-12-11 10:00:25 WRITE
+  v11 2026-12-11 10:00:35 WRITE
+CIKIS=0

@@ -1,17 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Satış verisi için parametreli batch ve yeniden işleme hattı.
-
-Örnekler (toplu ve akış ayrı üretim çalıştırmalarıdır):
-  docker compose exec spark spark-submit is/toplu_is.py --input toplu
-  docker compose exec spark spark-submit is/toplu_is.py --input bronze
-  docker compose exec spark spark-submit is/toplu_is.py --input bronze \
-    --bronze-path s3a://islenmis/_test/bronze-batch/<run-id>/bronze/ \
-    --output-prefix s3a://tablolar/_test/bronze-batch/<run-id>
-
-Varsayılan yollar mevcut üretim davranışını korur. Test için --output-prefix, yalnızca
-s3a://tablolar/_test/bronze-batch/<run-id> altında karantina/Silver/Gold yazar.
-"""
+"""Parametreli batch ve yeniden işleme hattı."""
 import argparse
+import math
 import re
 import time
 
@@ -23,9 +13,10 @@ BRONZE_AKIS = "s3a://islenmis/bronze_akis/satis/"
 KARANTINA = "s3a://islenmis/karantina/satis/"
 SILVER = "s3a://tablolar/satis/silver"
 GOLD = "s3a://tablolar/satis/gold"
+URUNLER = "s3a://ham/boyut/satis/urunler.csv"
+MAGAZALAR = "s3a://ham/boyut/satis/magazalar.csv"
+BASLANGIC_STOK = "s3a://ham/satis_baslangic_stok.csv"
 
-# Üreticinin satış JSONL sözleşmesi. `_corrupt_record`, bozuk JSON veya tipe
-# çevrilemeyen değerleri kaybetmeden karantinaya ayırmamıza imkân verir.
 SATIS_SEMASI = T.StructType([
     T.StructField("olay_zamani", T.StringType(), True),
     T.StructField("siparis_id", T.StringType(), True),
@@ -36,6 +27,168 @@ SATIS_SEMASI = T.StructType([
     T.StructField("tur", T.StringType(), True),
     T.StructField("_corrupt_record", T.StringType(), True),
 ])
+URUN_SEMASI = T.StructType([
+    T.StructField("urun_id", T.IntegerType(), True),
+    T.StructField("kategori", T.StringType(), True),
+    T.StructField("marka", T.StringType(), True),
+    T.StructField("birim_maliyet", T.DecimalType(12, 2), True),
+])
+MAGAZA_SEMASI = T.StructType([
+    T.StructField("magaza_id", T.IntegerType(), True),
+    T.StructField("sehir", T.StringType(), True),
+    T.StructField("metrekare", T.IntegerType(), True),
+])
+BASLANGIC_STOK_SEMASI = T.StructType([
+    T.StructField("urun_id", T.IntegerType(), True),
+    T.StructField("baslangic_stok", T.IntegerType(), True),
+])
+
+
+def validate_dimension(df, key, label):
+    null_count = df.filter(F.col(key).isNull()).count()
+    duplicate_key_count = (
+        df.groupBy(key).count()
+        .filter(F.col(key).isNotNull() & (F.col("count") > 1)).count()
+    )
+    if null_count or duplicate_key_count:
+        raise ValueError(
+            f"{label} anahtar doğrulaması başarısız: "
+            f"null={null_count}, duplicate_key={duplicate_key_count}"
+        )
+    return df
+
+
+def validate_starting_stock(stock):
+    validate_dimension(stock, "urun_id", "başlangıç stoku")
+    invalid_count = stock.filter(
+        F.col("baslangic_stok").isNull() | (F.col("baslangic_stok") < 0)
+    ).count()
+    if invalid_count:
+        raise ValueError(f"başlangıç stoku null/negatif kayıt sayısı: {invalid_count}")
+    return stock.select("urun_id", "baslangic_stok")
+
+
+def read_dimension_csv(spark, path, schema, key, label):
+    df = (spark.read.option("header", True).option("mode", "FAILFAST")
+          .schema(schema).csv(path))
+    return validate_dimension(df, key, label)
+
+
+def read_starting_stock(spark):
+    stock = (spark.read.option("header", True).option("mode", "FAILFAST")
+             .schema(BASLANGIC_STOK_SEMASI).csv(BASLANGIC_STOK))
+    return validate_starting_stock(stock)
+
+
+def join_sales_dimensions(silver, products, stores):
+    products = validate_dimension(products, "urun_id", "ürün boyutu")
+    stores = validate_dimension(stores, "magaza_id", "mağaza boyutu")
+    product_lookup = products.select(
+        "urun_id", "kategori", "marka", "birim_maliyet",
+        F.lit(True).alias("_urun_dim_eslesti"),
+    )
+    store_lookup = stores.select(
+        "magaza_id", "sehir", "metrekare",
+        F.lit(True).alias("_magaza_dim_eslesti"),
+    )
+    joined = (silver.join(product_lookup, on="urun_id", how="left")
+              .join(store_lookup, on="magaza_id", how="left"))
+    before = silver.count()
+    after = joined.count()
+    if before != after:
+        raise AssertionError(
+            f"dimension join satır sayısını değiştirdi: silver={before}, join={after}"
+        )
+    m = joined.agg(
+        F.count("*").alias("events_after_join"),
+        F.sum(F.when(F.col("_urun_dim_eslesti").isNotNull(), 1).otherwise(0)).alias("product_matched_events"),
+        F.sum(F.when(F.col("urun_id").isNull(), 1).otherwise(0)).alias("missing_product_id"),
+        F.sum(F.when(F.col("urun_id").isNotNull() & F.col("_urun_dim_eslesti").isNull(), 1).otherwise(0)).alias("unmatched_product_id"),
+        F.sum(F.when(F.col("_magaza_dim_eslesti").isNotNull(), 1).otherwise(0)).alias("store_matched_events"),
+        F.sum(F.when(F.col("magaza_id").isNull(), 1).otherwise(0)).alias("missing_store_id"),
+        F.sum(F.when(F.col("magaza_id").isNotNull() & F.col("_magaza_dim_eslesti").isNull(), 1).otherwise(0)).alias("unmatched_store_id"),
+    ).first()
+    metrics = {key: int(value or 0) for key, value in m.asDict().items()}
+    metrics["events_before_join"] = before
+    return joined, metrics
+
+
+def build_dimension_sales_gold(joined):
+    return (joined.groupBy(
+        "tarih", "magaza_id", "urun_id", "kategori", "marka",
+        "birim_maliyet", "sehir", "metrekare",
+    ).agg(
+        F.count("*").alias("olay_sayisi"),
+        F.sum(F.when(F.col("tur") == "satis", F.col("adet")).otherwise(0)).alias("satis_adedi"),
+        F.sum(F.when(F.col("tur") == "iade", F.col("adet")).otherwise(0)).alias("iade_adedi"),
+        F.sum(F.when(F.col("tur") == "stok_girisi", F.col("adet")).otherwise(0)).alias("stok_giris_adedi"),
+        F.sum(F.when(F.col("tur") == "satis", F.col("adet") * F.col("birim_fiyat")).otherwise(0.0)).alias("brut_satis_tutari"),
+    ))
+
+
+def build_stock_movements(silver):
+    net = (F.when(F.col("tur") == "satis", -F.col("adet"))
+           .when(F.col("tur").isin("iade", "stok_girisi"), F.col("adet"))
+           .otherwise(F.lit(0)))
+    return (silver.groupBy("tarih", "magaza_id", "urun_id")
+            .agg(F.sum(net).cast("long").alias("net_stok_hareketi")))
+
+
+def gold_totals(gold):
+    row = gold.agg(
+        F.count("*").alias("gold_grup_sayisi"),
+        F.coalesce(F.sum("olay_sayisi"), F.lit(0)).alias("olay_sayisi"),
+        F.coalesce(F.sum("satis_adedi"), F.lit(0)).alias("satis_adedi"),
+        F.coalesce(F.sum("iade_adedi"), F.lit(0)).alias("iade_adedi"),
+        F.coalesce(F.sum("stok_giris_adedi"), F.lit(0)).alias("stok_giris_adedi"),
+        F.coalesce(F.sum("brut_satis_tutari"), F.lit(0.0)).alias("brut_satis_tutari"),
+    ).first()
+    return row.asDict()
+
+
+def assert_gold_metrics_match(base, dimension):
+    for key in ("gold_grup_sayisi", "olay_sayisi", "satis_adedi",
+                "iade_adedi", "stok_giris_adedi"):
+        if base[key] != dimension[key]:
+            raise AssertionError(
+                f"Gold metrik mutabakatı başarısız ({key}): "
+                f"base={base[key]}, dimension={dimension[key]}"
+            )
+    if not math.isclose(
+        float(base["brut_satis_tutari"]),
+        float(dimension["brut_satis_tutari"]),
+        rel_tol=1e-12,
+        abs_tol=1e-6,
+    ):
+        raise AssertionError(
+            "Gold metrik mutabakatı başarısız (brut_satis_tutari): "
+            f"base={base['brut_satis_tutari']}, "
+            f"dimension={dimension['brut_satis_tutari']}"
+        )
+
+
+def stock_movement_totals(silver, movements):
+    rows = {r["tur"]: int(r["adet_toplam"] or 0) for r in
+            silver.groupBy("tur").agg(F.sum("adet").alias("adet_toplam")).collect()}
+    expected = -rows.get("satis", 0) + rows.get("iade", 0) + rows.get("stok_girisi", 0)
+    actual = int(movements.agg(
+        F.coalesce(F.sum("net_stok_hareketi"), F.lit(0)).alias("net")
+    ).first()["net"])
+    if expected != actual:
+        raise AssertionError(
+            f"stok hareketi işaret mutabakatı başarısız: beklenen={expected}, gerçek={actual}"
+        )
+    return rows, expected
+
+
+def require_empty_output_prefix(spark, prefix):
+    path = spark._jvm.org.apache.hadoop.fs.Path(prefix)
+    fs = path.getFileSystem(spark._jsc.hadoopConfiguration())
+    if fs.exists(path):
+        raise FileExistsError(
+            "with-dimensions güvenliği: çıktı prefix'i zaten mevcut; "
+            f"overwrite engellendi: {prefix}"
+        )
 
 
 def main():
@@ -46,7 +199,13 @@ def main():
                     help=f"bronze girdisinin yolu (varsayılan: {BRONZE_AKIS})")
     ap.add_argument("--output-prefix",
                     help="izole test çıktısı; yalnızca s3a://tablolar/_test/bronze-batch/<run-id> kabul edilir")
+    ap.add_argument("--with-dimensions", action="store_true",
+                    help="boş ve benzersiz test prefix'ine dimension Gold ve stok tablolarını ekle")
     args = ap.parse_args()
+
+    if args.with_dimensions and not args.output_prefix:
+        ap.error("--with-dimensions için yeni ve izole --output-prefix zorunludur")
+
     source = HAM_TOPLU if args.input == "toplu" else args.bronze_path
     if args.output_prefix:
         prefix = args.output_prefix.rstrip("/")
@@ -58,6 +217,7 @@ def main():
         silver_path = f"{prefix}/silver"
         gold_path = f"{prefix}/gold"
     else:
+        prefix = None
         quarantine, silver_path, gold_path = KARANTINA, SILVER, GOLD
 
     spark = (SparkSession.builder.appName(f"satis-batch-{args.input}")
@@ -65,17 +225,23 @@ def main():
     spark.sparkContext.setLogLevel("WARN")
     t0 = time.time()
 
+    if args.with_dimensions:
+        require_empty_output_prefix(spark, prefix)
+        gold_satis_dim_path = f"{prefix}/gold_satis_dim"
+        gold_stok_hareketi_path = f"{prefix}/gold_stok_hareketi"
+        gold_stok_baslangic_path = f"{prefix}/gold_stok_baslangic"
+        write_mode = "errorifexists"
+    else:
+        gold_satis_dim_path = gold_stok_hareketi_path = gold_stok_baslangic_path = None
+        write_mode = "overwrite"
+
     raw = (spark.read.schema(SATIS_SEMASI)
            .option("mode", "PERMISSIVE")
            .option("columnNameOfCorruptRecord", "_corrupt_record")
            .json(source)
            .withColumn("_kaynak_dosyasi", F.input_file_name()))
-
-    parsed = (raw
-        .withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
-        .withColumn("tarih", F.to_date("olay_zamani")))
-
-    # Her kayıt için tek ve raporlanabilir doğrulama açıklaması.
+    parsed = (raw.withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
+              .withColumn("tarih", F.to_date("olay_zamani")))
     checks = [
         (F.col("_corrupt_record").isNotNull(), "bozuk_json_veya_tip"),
         (F.col("olay_zamani").isNull(), "olay_zamani_eksik_veya_gecersiz"),
@@ -94,11 +260,6 @@ def main():
     assessed = parsed.withColumn("_dogrulama_hatalari", reasons)
     invalid = assessed.filter(F.col("_dogrulama_hatalari") != "")
     valid = assessed.filter(F.col("_dogrulama_hatalari") == "").drop("_corrupt_record")
-
-    # siparis_id üretici tarafından olay kimliği olarak verilir. Payload
-    # alanları, farklı üretim çalıştırmalarında sayaç yeniden başlarsa farklı
-    # gerçek olayların yanlışlıkla birleşmesini engeller; birebir tekrarlar
-    # (toplu dosyada veya akış Bronze arşivinde) aynı imzaya sahip olur.
     event_key = ["siparis_id", "olay_zamani", "magaza_id", "urun_id",
                  "adet", "birim_fiyat", "tur"]
     source_count = assessed.count()
@@ -106,12 +267,23 @@ def main():
     valid_pre_dedup_count = valid.count()
     valid = valid.dropDuplicates(event_key)
     valid_count = valid.count()
-    invalid.write.format("delta").mode("overwrite").save(quarantine)
-
     silver = valid.drop("_dogrulama_hatalari", "_kaynak_dosyasi")
+
+    if args.with_dimensions:
+        products = read_dimension_csv(spark, URUNLER, URUN_SEMASI, "urun_id", "ürün boyutu")
+        stores = read_dimension_csv(spark, MAGAZALAR, MAGAZA_SEMASI, "magaza_id", "mağaza boyutu")
+        starting_stock = read_starting_stock(spark)
+        joined, join_metrics = join_sales_dimensions(silver, products, stores)
+        gold_satis_dim = build_dimension_sales_gold(joined)
+        gold_stok_hareketi = build_stock_movements(silver)
+        starting_stock_count = starting_stock.count()
+        movement_by_type, expected_net_movement = stock_movement_totals(silver, gold_stok_hareketi)
+    else:
+        join_metrics = movement_by_type = None
+        expected_net_movement = None
+
     print("=== Silver fiziksel plan ===")
     silver.explain("formatted")
-    silver.write.format("delta").mode("overwrite").partitionBy("tarih").save(silver_path)
 
     gold = (silver.groupBy("tarih", "magaza_id", "urun_id")
         .agg(
@@ -123,12 +295,44 @@ def main():
         ))
     print("=== Gold fiziksel plan ===")
     gold.explain("formatted")
-    gold_metrics = gold.agg(
-        F.count("*").alias("gold_grup_sayisi"),
-        F.sum("olay_sayisi").alias("gold_olay_sayisi"),
-    ).first()
-    gold_count, gold_event_count = gold_metrics[0], gold_metrics[1]
-    gold.write.format("delta").mode("overwrite").partitionBy("tarih").save(gold_path)
+    base_gold_totals = gold_totals(gold)
+    gold_count = base_gold_totals["gold_grup_sayisi"]
+    gold_event_count = base_gold_totals["olay_sayisi"]
+
+    if args.with_dimensions:
+        dimension_gold_totals = gold_totals(gold_satis_dim)
+        assert_gold_metrics_match(base_gold_totals, dimension_gold_totals)
+
+    if args.with_dimensions:
+        print("=== Dimension'lı Gold fiziksel plan ===")
+        gold_satis_dim.explain("formatted")
+        print("=== Stok hareketi fiziksel plan ===")
+        gold_stok_hareketi.explain("formatted")
+
+    invalid.write.format("delta").mode(write_mode).save(quarantine)
+    silver.write.format("delta").mode(write_mode).partitionBy("tarih").save(silver_path)
+    gold.write.format("delta").mode(write_mode).partitionBy("tarih").save(gold_path)
+
+    if args.with_dimensions:
+        gold_satis_dim.write.format("delta").mode(write_mode).partitionBy("tarih").save(gold_satis_dim_path)
+        gold_stok_hareketi.write.format("delta").mode(write_mode).partitionBy("tarih").save(gold_stok_hareketi_path)
+        starting_stock.write.format("delta").mode(write_mode).save(gold_stok_baslangic_path)
+        print("=== Dimension join ölçümleri ===")
+        for key in ("events_before_join", "events_after_join", "product_matched_events",
+                    "missing_product_id", "unmatched_product_id", "store_matched_events",
+                    "missing_store_id", "unmatched_store_id"):
+            print(f"{key}: {join_metrics[key]:,}")
+        print(f"Dimension Gold grupları: {dimension_gold_totals['gold_grup_sayisi']:,}")
+        print(f"Dimension Gold olay toplamı: {dimension_gold_totals['olay_sayisi']:,}")
+        print(f"Gold metrikleri mutabakatı: OK")
+        print(f"Stok satış adedi (negatif hareket): {-movement_by_type.get('satis', 0):,}")
+        print(f"Stok iade adedi (pozitif hareket): {movement_by_type.get('iade', 0):,}")
+        print(f"Stok girişi adedi (pozitif hareket): {movement_by_type.get('stok_girisi', 0):,}")
+        print(f"Net stok hareketi toplamı: {expected_net_movement:,}")
+        print(f"Başlangıç stok satırları: {starting_stock_count:,} (ürün grain; kapanış bakiyesi değildir)")
+        print(f"gold_satis_dim: {gold_satis_dim_path}")
+        print(f"gold_stok_hareketi: {gold_stok_hareketi_path}")
+        print(f"gold_stok_baslangic: {gold_stok_baslangic_path}")
 
     print(f"Kaynak kayıtları: {source_count:,}")
     print(f"Geçersiz/karantina kayıtları: {invalid_count:,} -> {quarantine}")

@@ -1,0 +1,292 @@
+=== Silver fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- HashAggregate (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Project (4)
+            +- Project (3)
+               +- Filter (2)
+                  +- Scan json  (1)
+
+
+(1) Scan json 
+Output [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/satis]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+
+(4) Project
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#30 as date) AS tarih#41]
+Input [7]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#41]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#41, false)]
+Aggregate Attributes [2]: [first#184, valueSet#185]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#186, valueSet#187]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#186, valueSet#187]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=238]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#186, valueSet#187]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#41, false)]
+Aggregate Attributes [1]: [first(tarih#41)()#178]
+Results [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#41)()#178 AS tarih#179]
+
+(8) AdaptiveSparkPlan
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#179]
+Arguments: isFinalPlan=false
+
+
+=== Gold fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- HashAggregate (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- HashAggregate (7)
+            +- Exchange (6)
+               +- HashAggregate (5)
+                  +- Project (4)
+                     +- Project (3)
+                        +- Filter (2)
+                           +- Scan json  (1)
+
+
+(1) Scan json 
+Output [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/satis]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+
+(4) Project
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#30 as date) AS tarih#41]
+Input [7]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#41]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#41, false)]
+Aggregate Attributes [2]: [first#230, valueSet#231]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#232, valueSet#233]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#232, valueSet#233]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=266]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#232, valueSet#233]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#41, false)]
+Aggregate Attributes [1]: [first(tarih#41)()#214]
+Results [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#41)()#214 AS tarih#215]
+
+(8) HashAggregate
+Input [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#215]
+Keys [3]: [tarih#215, magaza_id#2, urun_id#3]
+Functions [5]: [partial_count(1), partial_sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count#220L, sum#221L, sum#222L, sum#223L, sum#224]
+Results [8]: [tarih#215, magaza_id#2, urun_id#3, count#225L, sum#226L, sum#227L, sum#228L, sum#229]
+
+(9) Exchange
+Input [8]: [tarih#215, magaza_id#2, urun_id#3, count#225L, sum#226L, sum#227L, sum#228L, sum#229]
+Arguments: hashpartitioning(tarih#215, magaza_id#2, urun_id#3, 8), ENSURE_REQUIREMENTS, [plan_id=270]
+
+(10) HashAggregate
+Input [8]: [tarih#215, magaza_id#2, urun_id#3, count#225L, sum#226L, sum#227L, sum#228L, sum#229]
+Keys [3]: [tarih#215, magaza_id#2, urun_id#3]
+Functions [5]: [count(1), sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count(1)#196L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#198L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#200L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#202L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#204]
+Results [8]: [tarih#215, magaza_id#2, urun_id#3, count(1)#196L AS olay_sayisi#197L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#198L AS satis_adedi#199L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#200L AS iade_adedi#201L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#202L AS stok_giris_adedi#203L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#204 AS brut_satis_tutari#205]
+
+(11) AdaptiveSparkPlan
+Output [8]: [tarih#215, magaza_id#2, urun_id#3, olay_sayisi#197L, satis_adedi#199L, iade_adedi#201L, stok_giris_adedi#203L, brut_satis_tutari#205]
+Arguments: isFinalPlan=false
+
+
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+15:27:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+15:27:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+15:27:02 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+15:27:05 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:18 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:20 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:21 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:21 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:21 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:21 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:21 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:30 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:31 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+15:27:32 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+Kaynak kayıtları: 3,000,000
+Geçersiz/karantina kayıtları: 6,034 -> s3a://islenmis/karantina/satis/
+Geçerli, tekilleştirme öncesi: 2,993,966
+Tekilleştirilmiş Silver olayları: 2,987,980
+Gold grupları: 131,681
+Gold olay toplamı: 2,987,980
+Girdi: s3a://ham/satis/
+Silver: s3a://tablolar/satis/silver
+Gold: s3a://tablolar/satis/gold
+Geçen süre: 67.9 s
+CIKIS=0

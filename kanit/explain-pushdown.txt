@@ -1,0 +1,48 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [magaza_id#2156, adet#2158, birim_fiyat#2159, tur#2160, tarih#2161]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/olcum/satis/parquet_snappy]
+PushedFilters: [IsNotNull(tur), EqualTo(tur,satis)]
+ReadSchema: struct<magaza_id:int,adet:int,birim_fiyat:double,tur:string>
+
+(2) Filter
+Input [5]: [magaza_id#2156, adet#2158, birim_fiyat#2159, tur#2160, tarih#2161]
+Condition : (isnotnull(tur#2160) AND (tur#2160 = satis))
+
+(3) Project
+Output [3]: [magaza_id#2156, adet#2158, birim_fiyat#2159]
+Input [5]: [magaza_id#2156, adet#2158, birim_fiyat#2159, tur#2160, tarih#2161]
+
+(4) HashAggregate
+Input [3]: [magaza_id#2156, adet#2158, birim_fiyat#2159]
+Keys [1]: [magaza_id#2156]
+Functions [1]: [partial_sum((cast(adet#2158 as double) * birim_fiyat#2159))]
+Aggregate Attributes [1]: [sum#2183]
+Results [2]: [magaza_id#2156, sum#2184]
+
+(5) Exchange
+Input [2]: [magaza_id#2156, sum#2184]
+Arguments: hashpartitioning(magaza_id#2156, 8), ENSURE_REQUIREMENTS, [plan_id=1337]
+
+(6) HashAggregate
+Input [2]: [magaza_id#2156, sum#2184]
+Keys [1]: [magaza_id#2156]
+Functions [1]: [sum((cast(adet#2158 as double) * birim_fiyat#2159))]
+Aggregate Attributes [1]: [sum((cast(adet#2158 as double) * birim_fiyat#2159))#2179]
+Results [2]: [magaza_id#2156, sum((cast(adet#2158 as double) * birim_fiyat#2159))#2179 AS sum((adet * birim_fiyat))#2180]
+
+(7) AdaptiveSparkPlan
+Output [2]: [magaza_id#2156, sum((adet * birim_fiyat))#2180]
+Arguments: isFinalPlan=false
+
+

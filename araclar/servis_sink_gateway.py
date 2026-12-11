@@ -10,7 +10,7 @@ from elasticsearch import Elasticsearch, helpers
 from pymongo import MongoClient, ReplaceOne
 from ortak import ES_ADRES, MONGO_ADRES
 
-TARGET = re.compile(r"^bsm461-test-[a-z0-9-]{1,80}$")
+TARGET = re.compile(r"^(bsm461-test|satis)-[a-z0-9-]{1,80}$")   # satis-*: proje servis hedefleri (akis_satis.py)
 mongo = MongoClient(MONGO_ADRES, serverSelectionTimeoutMS=3000)
 es = Elasticsearch(ES_ADRES, request_timeout=10, max_retries=2, retry_on_timeout=True)
 
@@ -36,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parts = [unquote(x) for x in self.path.strip("/").split("/")]
         if len(parts) != 2 or parts[0] not in ("mongo", "elasticsearch") or not TARGET.fullmatch(parts[1]):
-            return self.send_json(400, {"error": "only bsm461-test-* targets are allowed"})
+            return self.send_json(400, {"error": "only bsm461-test-* or satis-* targets are allowed"})
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if size <= 0 or size > 5_000_000:
@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
             for attempt in range(3):
                 try:
                     if parts[0] == "mongo":
-                        coll = mongo["bsm461_test"][parts[1]]
+                        coll = mongo["bsm461" if parts[1].startswith("satis-") else "bsm461_test"][parts[1]]
                         ops = [ReplaceOne({"_id": d["doc_id"]}, d, upsert=True) for d in docs]
                         result = coll.bulk_write(ops, ordered=False)
                         result_count = result.upserted_count + result.matched_count
@@ -76,5 +76,5 @@ class Handler(BaseHTTPRequestHandler):
         print("GATEWAY " + (fmt % args), flush=True)
 
 if __name__ == "__main__":
-    print("SINK_GATEWAY listening on 0.0.0.0:8765; only bsm461-test-* targets", flush=True)
+    print("SINK_GATEWAY listening on 0.0.0.0:8765; bsm461-test-* and satis-* targets", flush=True)
     ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()

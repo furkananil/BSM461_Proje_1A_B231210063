@@ -1,0 +1,12 @@
+{"batch_id": 1, "zaman": "2026-12-11T09:58:53Z", "tekil_olay": 550, "kritik_urun": 0, "gecikme_kafka_sonuc_p50_s": 14, "gecikme_p95_s": 19, "gecikme_max_s": 19, "gec_olay_30sn_ustu": 16, "yigin_isleme_s": 12.691}
+{"batch_id": 2, "zaman": "2026-12-11T09:59:00Z", "tekil_olay": 699, "kritik_urun": 0, "gecikme_kafka_sonuc_p50_s": 12, "gecikme_p95_s": 18, "gecikme_max_s": 18, "gec_olay_30sn_ustu": 38, "yigin_isleme_s": 6.836}
+{"batch_id": 3, "zaman": "2026-12-11T09:59:10Z", "tekil_olay": 335, "kritik_urun": 1, "gecikme_kafka_sonuc_p50_s": 10, "gecikme_p95_s": 13, "gecikme_max_s": 13, "gec_olay_30sn_ustu": 0, "yigin_isleme_s": 9.312}
+{"batch_id": 4, "zaman": "2026-12-11T09:59:19Z", "tekil_olay": 434, "kritik_urun": 2, "gecikme_kafka_sonuc_p50_s": 11, "gecikme_p95_s": 15, "gecikme_max_s": 15, "gec_olay_30sn_ustu": 0, "yigin_isleme_s": 8.679}
+{"batch_id": 5, "zaman": "2026-12-11T09:59:28Z", "tekil_olay": 473, "kritik_urun": 2, "gecikme_kafka_sonuc_p50_s": 12, "gecikme_p95_s": 16, "gecikme_max_s": 16, "gec_olay_30sn_ustu": 1, "yigin_isleme_s": 8.617}
+{"batch_id": 6, "zaman": "2026-12-11T09:59:38Z", "tekil_olay": 475, "kritik_urun": 0, "gecikme_kafka_sonuc_p50_s": 11, "gecikme_p95_s": 16, "gecikme_max_s": 16, "gec_olay_30sn_ustu": 0, "yigin_isleme_s": 7.56}
+{"batch_id": 7, "zaman": "2026-12-11T09:59:47Z", "tekil_olay": 480, "kritik_urun": 1, "gecikme_kafka_sonuc_p50_s": 10, "gecikme_p95_s": 15, "gecikme_max_s": 15, "gec_olay_30sn_ustu": 1, "yigin_isleme_s": 6.469}
+{"batch_id": 8, "zaman": "2026-12-11T09:59:59Z", "tekil_olay": 484, "kritik_urun": 3, "gecikme_kafka_sonuc_p50_s": 12, "gecikme_p95_s": 17, "gecikme_max_s": 17, "gec_olay_30sn_ustu": 1, "yigin_isleme_s": 8.878}
+{"batch_id": 9, "zaman": "2026-12-11T10:00:08Z", "tekil_olay": 474, "kritik_urun": 2, "gecikme_kafka_sonuc_p50_s": 11, "gecikme_p95_s": 16, "gecikme_max_s": 16, "gec_olay_30sn_ustu": 2, "yigin_isleme_s": 8.726}
+{"batch_id": 10, "zaman": "2026-12-11T10:00:18Z", "tekil_olay": 473, "kritik_urun": 3, "gecikme_kafka_sonuc_p50_s": 11, "gecikme_p95_s": 16, "gecikme_max_s": 16, "gec_olay_30sn_ustu": 1, "yigin_isleme_s": 8.586}
+{"batch_id": 11, "zaman": "2026-12-11T10:00:29Z", "tekil_olay": 478, "kritik_urun": 4, "gecikme_kafka_sonuc_p50_s": 12, "gecikme_p95_s": 16, "gecikme_max_s": 16, "gec_olay_30sn_ustu": 2, "yigin_isleme_s": 9.947}
+{"batch_id": 12, "zaman": "2026-12-11T10:00:38Z", "tekil_olay": 424, "kritik_urun": 4, "gecikme_kafka_sonuc_p50_s": 11, "gecikme_p95_s": 15, "gecikme_max_s": 15, "gec_olay_30sn_ustu": 0, "yigin_isleme_s": 8.024}

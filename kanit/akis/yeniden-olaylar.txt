@@ -1,0 +1,2 @@
+kill -9: 13:07:49
+yeniden baslatma: 13:08:09

@@ -1,0 +1,527 @@
+BSM461 Aşama 1.6 dimension batch raw log
+RUN_ID=r20261211-dimension-efc22394
+OUTPUT=s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/
+START=2026-12-11T00:05:25.9385616+03:00
+COMMAND=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml exec -T spark spark-submit is/toplu_is.py --input toplu --output-prefix s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394 --with-dimensions
+ATTEMPT=1 (no retry)
+=== Silver fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- HashAggregate (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Project (4)
+            +- Project (3)
+               +- Filter (2)
+                  +- Scan json  (1)
+
+
+(1) Scan json 
+Output [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/satis]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+
+(4) Project
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#30 as date) AS tarih#41]
+Input [7]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#41]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#41, false)]
+Aggregate Attributes [2]: [first#673, valueSet#674]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#675, valueSet#676]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#675, valueSet#676]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=2091]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#675, valueSet#676]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#41, false)]
+Aggregate Attributes [1]: [first(tarih#41)()#667]
+Results [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#41)()#667 AS tarih#668]
+
+(8) AdaptiveSparkPlan
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#668]
+Arguments: isFinalPlan=false
+
+
+=== Gold fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- HashAggregate (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- HashAggregate (7)
+            +- Exchange (6)
+               +- HashAggregate (5)
+                  +- Project (4)
+                     +- Project (3)
+                        +- Filter (2)
+                           +- Scan json  (1)
+
+
+(1) Scan json 
+Output [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/satis]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+
+(4) Project
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#30 as date) AS tarih#41]
+Input [7]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#41]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#41, false)]
+Aggregate Attributes [2]: [first#719, valueSet#720]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#721, valueSet#722]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#721, valueSet#722]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=2119]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#721, valueSet#722]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#41, false)]
+Aggregate Attributes [1]: [first(tarih#41)()#703]
+Results [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#41)()#703 AS tarih#704]
+
+(8) HashAggregate
+Input [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#704]
+Keys [3]: [tarih#704, magaza_id#2, urun_id#3]
+Functions [5]: [partial_count(1), partial_sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count#709L, sum#710L, sum#711L, sum#712L, sum#713]
+Results [8]: [tarih#704, magaza_id#2, urun_id#3, count#714L, sum#715L, sum#716L, sum#717L, sum#718]
+
+(9) Exchange
+Input [8]: [tarih#704, magaza_id#2, urun_id#3, count#714L, sum#715L, sum#716L, sum#717L, sum#718]
+Arguments: hashpartitioning(tarih#704, magaza_id#2, urun_id#3, 8), ENSURE_REQUIREMENTS, [plan_id=2123]
+
+(10) HashAggregate
+Input [8]: [tarih#704, magaza_id#2, urun_id#3, count#714L, sum#715L, sum#716L, sum#717L, sum#718]
+Keys [3]: [tarih#704, magaza_id#2, urun_id#3]
+Functions [5]: [count(1), sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count(1)#685L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#687L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#689L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#691L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#693]
+Results [8]: [tarih#704, magaza_id#2, urun_id#3, count(1)#685L AS olay_sayisi#686L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#687L AS satis_adedi#688L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#689L AS iade_adedi#690L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#691L AS stok_giris_adedi#692L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#693 AS brut_satis_tutari#694]
+
+(11) AdaptiveSparkPlan
+Output [8]: [tarih#704, magaza_id#2, urun_id#3, olay_sayisi#686L, satis_adedi#688L, iade_adedi#690L, stok_giris_adedi#692L, brut_satis_tutari#694]
+Arguments: isFinalPlan=false
+
+
+=== Dimension'lı Gold fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (21)
++- HashAggregate (20)
+   +- Exchange (19)
+      +- HashAggregate (18)
+         +- Project (17)
+            +- BroadcastHashJoin LeftOuter BuildRight (16)
+               :- Project (12)
+               :  +- BroadcastHashJoin LeftOuter BuildRight (11)
+               :     :- HashAggregate (7)
+               :     :  +- Exchange (6)
+               :     :     +- HashAggregate (5)
+               :     :        +- Project (4)
+               :     :           +- Project (3)
+               :     :              +- Filter (2)
+               :     :                 +- Scan json  (1)
+               :     +- BroadcastExchange (10)
+               :        +- Filter (9)
+               :           +- Scan csv  (8)
+               +- BroadcastExchange (15)
+                  +- Filter (14)
+                     +- Scan csv  (13)
+
+
+(1) Scan json 
+Output [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/satis]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+
+(4) Project
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#30 as date) AS tarih#41]
+Input [7]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#41]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#41, false)]
+Aggregate Attributes [2]: [first#961, valueSet#962]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#963, valueSet#964]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#963, valueSet#964]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=2721]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#963, valueSet#964]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#41, false)]
+Aggregate Attributes [1]: [first(tarih#41)()#955]
+Results [6]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, first(tarih#41)()#955 AS tarih#956]
+
+(8) Scan csv 
+Output [4]: [urun_id#178, kategori#179, marka#180, birim_maliyet#181]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/satis/urunler.csv]
+PushedFilters: [IsNotNull(urun_id)]
+ReadSchema: struct<urun_id:int,kategori:string,marka:string,birim_maliyet:decimal(12,2)>
+
+(9) Filter
+Input [4]: [urun_id#178, kategori#179, marka#180, birim_maliyet#181]
+Condition : isnotnull(urun_id#178)
+
+(10) BroadcastExchange
+Input [4]: [urun_id#178, kategori#179, marka#180, birim_maliyet#181]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=2724]
+
+(11) BroadcastHashJoin
+Left keys [1]: [urun_id#3]
+Right keys [1]: [urun_id#178]
+Join type: LeftOuter
+Join condition: None
+
+(12) Project
+Output [9]: [urun_id#3, magaza_id#2, adet#4, birim_fiyat#5, tur#6, tarih#956, kategori#179, marka#180, birim_maliyet#181]
+Input [10]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#956, urun_id#178, kategori#179, marka#180, birim_maliyet#181]
+
+(13) Scan csv 
+Output [3]: [magaza_id#215, sehir#216, metrekare#217]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/satis/magazalar.csv]
+PushedFilters: [IsNotNull(magaza_id)]
+ReadSchema: struct<magaza_id:int,sehir:string,metrekare:int>
+
+(14) Filter
+Input [3]: [magaza_id#215, sehir#216, metrekare#217]
+Condition : isnotnull(magaza_id#215)
+
+(15) BroadcastExchange
+Input [3]: [magaza_id#215, sehir#216, metrekare#217]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=2728]
+
+(16) BroadcastHashJoin
+Left keys [1]: [magaza_id#2]
+Right keys [1]: [magaza_id#215]
+Join type: LeftOuter
+Join condition: None
+
+(17) Project
+Output [11]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#956, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217]
+Input [12]: [urun_id#3, magaza_id#2, adet#4, birim_fiyat#5, tur#6, tarih#956, kategori#179, marka#180, birim_maliyet#181, magaza_id#215, sehir#216, metrekare#217]
+
+(18) HashAggregate
+Input [11]: [magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#956, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217]
+Keys [8]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217]
+Functions [5]: [partial_count(1), partial_sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), partial_sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count#877L, sum#878L, sum#879L, sum#880L, sum#881]
+Results [13]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217, count#882L, sum#883L, sum#884L, sum#885L, sum#886]
+
+(19) Exchange
+Input [13]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217, count#882L, sum#883L, sum#884L, sum#885L, sum#886]
+Arguments: hashpartitioning(tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217, 8), ENSURE_REQUIREMENTS, [plan_id=2733]
+
+(20) HashAggregate
+Input [13]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217, count#882L, sum#883L, sum#884L, sum#885L, sum#886]
+Keys [8]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217]
+Functions [5]: [count(1), sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END), sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)]
+Aggregate Attributes [5]: [count(1)#544L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#546L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#548L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#550L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#552]
+Results [13]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217, count(1)#544L AS olay_sayisi#545L, sum(CASE WHEN (tur#6 = satis) THEN adet#4 ELSE 0 END)#546L AS satis_adedi#547L, sum(CASE WHEN (tur#6 = iade) THEN adet#4 ELSE 0 END)#548L AS iade_adedi#549L, sum(CASE WHEN (tur#6 = stok_girisi) THEN adet#4 ELSE 0 END)#550L AS stok_giris_adedi#551L, sum(CASE WHEN (tur#6 = satis) THEN (cast(adet#4 as double) * birim_fiyat#5) ELSE 0.0 END)#552 AS brut_satis_tutari#553]
+
+(21) AdaptiveSparkPlan
+Output [13]: [tarih#956, magaza_id#2, urun_id#3, kategori#179, marka#180, birim_maliyet#181, sehir#216, metrekare#217, olay_sayisi#545L, satis_adedi#547L, iade_adedi#549L, stok_giris_adedi#551L, brut_satis_tutari#553]
+Arguments: isFinalPlan=false
+
+
+=== Stok hareketi fiziksel plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- HashAggregate (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- HashAggregate (7)
+            +- Exchange (6)
+               +- HashAggregate (5)
+                  +- Project (4)
+                     +- Project (3)
+                        +- Filter (2)
+                           +- Scan json  (1)
+
+
+(1) Scan json 
+Output [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/satis]
+ReadSchema: struct<olay_zamani:string,siparis_id:string,magaza_id:int,urun_id:int,adet:int,birim_fiyat:double,tur:string,_corrupt_record:string>
+
+(2) Filter
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+Condition : (concat_ws(,, CASE WHEN isnotnull(_corrupt_record#7) THEN bozuk_json_veya_tip END, CASE WHEN isnull(cast(olay_zamani#0 as timestamp)) THEN olay_zamani_eksik_veya_gecersiz END, CASE WHEN (isnull(siparis_id#1) OR (trim(siparis_id#1, None) = )) THEN siparis_id_eksik END, CASE WHEN (isnull(magaza_id#2) OR (magaza_id#2 <= 0)) THEN magaza_id_gecersiz END, CASE WHEN (isnull(urun_id#3) OR (urun_id#3 <= 0)) THEN urun_id_gecersiz END, CASE WHEN (isnull(adet#4) OR (adet#4 <= 0)) THEN adet_gecersiz END, CASE WHEN ((isnull(birim_fiyat#5) OR isnan(birim_fiyat#5)) OR (birim_fiyat#5 < 0.0)) THEN birim_fiyat_gecersiz END, CASE WHEN (NOT tur#6 IN (satis,iade,stok_girisi) OR isnull(tur#6)) THEN tur_gecersiz END) = )
+
+(3) Project
+Output [7]: [cast(olay_zamani#0 as timestamp) AS olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+Input [9]: [olay_zamani#0, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, _corrupt_record#7, tarih#8]
+
+(4) Project
+Output [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, cast(olay_zamani#30 as date) AS tarih#41]
+Input [7]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6]
+
+(5) HashAggregate
+Input [8]: [olay_zamani#30, siparis_id#1, magaza_id#2, urun_id#3, adet#4, birim_fiyat#5, tur#6, tarih#41]
+Keys [7]: [knownfloatingpointnormalized(normalizenanandzero(birim_fiyat#5)) AS birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [partial_first(tarih#41, false)]
+Aggregate Attributes [2]: [first#971, valueSet#972]
+Results [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#973, valueSet#974]
+
+(6) Exchange
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#973, valueSet#974]
+Arguments: hashpartitioning(birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, 8), ENSURE_REQUIREMENTS, [plan_id=2761]
+
+(7) HashAggregate
+Input [9]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6, first#973, valueSet#974]
+Keys [7]: [birim_fiyat#5, magaza_id#2, urun_id#3, olay_zamani#30, adet#4, siparis_id#1, tur#6]
+Functions [1]: [first(tarih#41, false)]
+Aggregate Attributes [1]: [first(tarih#41)()#965]
+Results [5]: [magaza_id#2, urun_id#3, adet#4, tur#6, first(tarih#41)()#965 AS tarih#966]
+
+(8) HashAggregate
+Input [5]: [magaza_id#2, urun_id#3, adet#4, tur#6, tarih#966]
+Keys [3]: [tarih#966, magaza_id#2, urun_id#3]
+Functions [1]: [partial_sum(CASE WHEN (tur#6 = satis) THEN -adet#4 WHEN tur#6 IN (iade,stok_girisi) THEN adet#4 ELSE 0 END)]
+Aggregate Attributes [1]: [sum#635L]
+Results [4]: [tarih#966, magaza_id#2, urun_id#3, sum#636L]
+
+(9) Exchange
+Input [4]: [tarih#966, magaza_id#2, urun_id#3, sum#636L]
+Arguments: hashpartitioning(tarih#966, magaza_id#2, urun_id#3, 8), ENSURE_REQUIREMENTS, [plan_id=2765]
+
+(10) HashAggregate
+Input [4]: [tarih#966, magaza_id#2, urun_id#3, sum#636L]
+Keys [3]: [tarih#966, magaza_id#2, urun_id#3]
+Functions [1]: [sum(CASE WHEN (tur#6 = satis) THEN -adet#4 WHEN tur#6 IN (iade,stok_girisi) THEN adet#4 ELSE 0 END)]
+Aggregate Attributes [1]: [sum(CASE WHEN (tur#6 = satis) THEN -adet#4 WHEN tur#6 IN (iade,stok_girisi) THEN adet#4 ELSE 0 END)#575L]
+Results [4]: [tarih#966, magaza_id#2, urun_id#3, sum(CASE WHEN (tur#6 = satis) THEN -adet#4 WHEN tur#6 IN (iade,stok_girisi) THEN adet#4 ELSE 0 END)#575L AS net_stok_hareketi#576L]
+
+(11) AdaptiveSparkPlan
+Output [4]: [tarih#966, magaza_id#2, urun_id#3, net_stok_hareketi#576L]
+Arguments: isFinalPlan=false
+
+
+21:06:17 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:17 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+21:06:17 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+21:06:17 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+21:06:17 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+21:06:18 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+21:06:18 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+21:06:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+21:06:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+21:06:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+21:06:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+21:06:19 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:27 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:28 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:29 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:35 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+21:06:44 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+=== Dimension join ölçümleri ===
+events_before_join: 1,991,826
+events_after_join: 1,991,826
+product_matched_events: 1,991,826
+missing_product_id: 0
+unmatched_product_id: 0
+store_matched_events: 1,991,826
+missing_store_id: 0
+unmatched_store_id: 0
+Dimension Gold grupları: 123,623
+Dimension Gold olay toplamı: 1,991,826
+Gold metrikleri mutabakatı: OK
+Stok satış adedi (negatif hareket): -5,377,427
+Stok iade adedi (pozitif hareket): 238,548
+Stok girişi adedi (pozitif hareket): 13,085,444
+Net stok hareketi toplamı: 7,946,565
+Başlangıç stok satırları: 500 (ürün grain; kapanış bakiyesi değildir)
+gold_satis_dim: s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/gold_satis_dim
+gold_stok_hareketi: s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/gold_stok_hareketi
+gold_stok_baslangic: s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/gold_stok_baslangic
+Kaynak kayıtları: 2,000,000
+Geçersiz/karantina kayıtları: 4,069 -> s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/quarantine
+Geçerli, tekilleştirme öncesi: 1,995,931
+Tekilleştirilmiş Silver olayları: 1,991,826
+Gold grupları: 123,623
+Gold olay toplamı: 1,991,826
+Girdi: s3a://ham/satis/
+Silver: s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/silver
+Gold: s3a://tablolar/_test/bronze-batch/r20261211-dimension-efc22394/gold
+Geçen süre: 83.8 s
+
+EXIT=0
+FINISH=2026-12-11T00:06:58.8343483+03:00
+

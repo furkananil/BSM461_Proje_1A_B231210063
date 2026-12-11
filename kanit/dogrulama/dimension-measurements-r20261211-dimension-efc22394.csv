@@ -1,0 +1,38 @@
+run_id,metric,value,unit,source
+r20261211-dimension-efc22394,batch_exit_code,0,code,raw Spark submit log
+r20261211-dimension-efc22394,submit_wall_time,92.8957867,seconds,PowerShell start/finish timestamps
+r20261211-dimension-efc22394,application_elapsed_time,83.8,seconds,toplu_is.py elapsed output
+r20261211-dimension-efc22394,source_jsonl_files,14,files,S3 pre/post object metadata inventory
+r20261211-dimension-efc22394,source_bytes,307921023,bytes,S3 object metadata inventory
+r20261211-dimension-efc22394,source_rows,2000000,rows,Spark batch output
+r20261211-dimension-efc22394,valid_pre_dedup,1995931,rows,Spark batch output
+r20261211-dimension-efc22394,quarantine,4069,rows,Spark batch and Delta commit
+r20261211-dimension-efc22394,removed_duplicates,4105,rows,valid_pre_dedup minus Silver
+r20261211-dimension-efc22394,silver_rows,1991826,rows,Spark batch output and Delta commit
+r20261211-dimension-efc22394,dimension_join_before,1991826,rows,Spark join assertion/output
+r20261211-dimension-efc22394,dimension_join_after,1991826,rows,Spark join assertion/output
+r20261211-dimension-efc22394,product_matched_events,1991826,rows,Spark join output
+r20261211-dimension-efc22394,missing_product_id,0,rows,Spark join output
+r20261211-dimension-efc22394,unmatched_product_id,0,rows,Spark join output
+r20261211-dimension-efc22394,store_matched_events,1991826,rows,Spark join output
+r20261211-dimension-efc22394,missing_store_id,0,rows,Spark join output
+r20261211-dimension-efc22394,unmatched_store_id,0,rows,Spark join output
+r20261211-dimension-efc22394,gold_groups,123623,groups,Spark batch output and Delta commit
+r20261211-dimension-efc22394,gold_events,1991826,events,Spark batch output
+r20261211-dimension-efc22394,dimension_gold_groups,123623,groups,Spark dimension output and Delta commit
+r20261211-dimension-efc22394,dimension_gold_events,1991826,events,Spark dimension output
+r20261211-dimension-efc22394,sales_stock_movement,-5377427,units,Spark type-based stock movement check
+r20261211-dimension-efc22394,return_stock_movement,238548,units,Spark type-based stock movement check
+r20261211-dimension-efc22394,stock_entry_movement,13085444,units,Spark type-based stock movement check
+r20261211-dimension-efc22394,net_stock_movement,7946565,units,Spark stock movement assertion
+r20261211-dimension-efc22394,starting_stock_rows,500,rows,Spark output and Delta commit
+r20261211-dimension-efc22394,quarantine_delta_version,0,version,S3 Delta log
+r20261211-dimension-efc22394,silver_delta_version,0,version,S3 Delta log
+r20261211-dimension-efc22394,gold_delta_version,0,version,S3 Delta log
+r20261211-dimension-efc22394,gold_satis_dim_delta_version,0,version,S3 Delta log
+r20261211-dimension-efc22394,gold_stok_hareketi_delta_version,0,version,S3 Delta log
+r20261211-dimension-efc22394,gold_stok_baslangic_delta_version,0,version,S3 Delta log
+r20261211-dimension-efc22394,raw_source_missing_product_id,696,rows,prior direct S3 scan; same source ETags confirmed
+r20261211-dimension-efc22394,raw_source_missing_store_id,628,rows,prior direct S3 scan; same source ETags confirmed
+r20261211-dimension-efc22394,raw_source_unknown_product_id,0,rows,all non-null integer IDs matched product dimension
+r20261211-dimension-efc22394,raw_source_unknown_store_id,0,rows,all non-null integer IDs matched store dimension

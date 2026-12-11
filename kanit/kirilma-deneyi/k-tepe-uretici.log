@@ -1,0 +1,15 @@
+→ Kafka 'satislar' · acks=all · idempotent=açık
+→ Kafka 'satislar' konusuna saniyede ~320 olay · geç oranı 0.05 (en fazla 30 dk) · Ctrl+C ile dur
+%4|1796986323.053|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+  3.200 olay gönderildi
+  6.400 olay gönderildi
+  9.600 olay gönderildi
+  12.800 olay gönderildi
+  16.000 olay gönderildi
+  19.200 olay gönderildi
+  22.400 olay gönderildi
+  25.600 olay gönderildi
+  28.800 olay gönderildi
+  32.000 olay gönderildi
+  35.200 olay gönderildi
+✓ toplam 38.400 olay

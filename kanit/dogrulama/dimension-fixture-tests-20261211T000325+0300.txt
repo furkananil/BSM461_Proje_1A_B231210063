@@ -1,0 +1,61 @@
+Aşama 1.6 fixture tests (post-review-ordering)
+START=2026-12-11T00:03:25.1871983+03:00
+COMMAND=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml exec -T spark spark-submit /kit/tests/test_toplu_is_dimensions.py
+SCOPE=local Spark DataFrame fixtures; no S3 read/write
+test_all_dimension_rows_match (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 50186), raddr=('127.0.0.1', 41837)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 52094), raddr=('127.0.0.1', 46207)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 53274), raddr=('127.0.0.1', 40901)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_duplicate_product_key_fails_before_join (__main__.DimensionAndMovementTests) ... ok
+test_duplicate_store_key_fails_before_join (__main__.DimensionAndMovementTests) ... ok
+test_join_preserves_rows_and_gold_group_count (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 36758), raddr=('127.0.0.1', 44723)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 34582), raddr=('127.0.0.1', 32917)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_null_or_duplicate_dimension_key_is_rejected (__main__.DimensionAndMovementTests) ... ok
+test_null_product_id_is_missing_not_unknown (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 48448), raddr=('127.0.0.1', 45793)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_null_store_id_is_missing_not_unknown (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 48270), raddr=('127.0.0.1', 37797)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_return_is_positive_stock_movement (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 36742), raddr=('127.0.0.1', 45329)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_sale_is_negative_stock_movement (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 40720), raddr=('127.0.0.1', 38785)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_starting_stock_remains_product_grain (__main__.DimensionAndMovementTests) ... ok
+test_stock_entry_is_positive_stock_movement (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 40848), raddr=('127.0.0.1', 33503)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_product_is_separate_from_missing (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 34308), raddr=('127.0.0.1', 40511)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_store_is_separate_from_missing (__main__.DimensionAndMovementTests) ... /usr/lib/python3.10/socket.py:776: ResourceWarning: unclosed <socket.socket fd=7, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=6, laddr=('127.0.0.1', 34438), raddr=('127.0.0.1', 36855)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 29.145s
+
+OK
+EXIT=0
+FINISH=2026-12-11T00:03:57.8419623+03:00
+

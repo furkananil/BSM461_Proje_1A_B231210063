@@ -1,0 +1,2 @@
+kafka stop: 13:46:52
+kafka start: 13:47:54

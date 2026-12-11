@@ -1,0 +1,42 @@
+Başlangıç stoğu: 500 ürün
+10:08:20 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+10:08:20 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+AKIS_BASLADI · etiket=yeniden · watermark=35 minutes · pencere=1 hour · tetik=10 seconds
+Checkpoint: s3a://islenmis/_checkpoint/akis_satis/yeniden · Delta: s3a://tablolar/satis/akis/yeniden
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 5 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 5 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 5 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 5 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:22 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:25 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:25 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:25 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+10:08:25 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+[A2] yığın 6: 38 (pencere, mağaza) güncellendi
+[A1] yığın 5: 450 tekil olay · kritik ürün 2 · gecikme p95 58 s · 10.7 s
+10:08:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 11414 milliseconds
+[A2] yığın 7: 31 (pencere, mağaza) güncellendi
+[A1] yığın 6: 2594 tekil olay · kritik ürün 3 · gecikme p95 57 s · 10.3 s
+10:08:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10617 milliseconds
+[A2] yığın 8: 31 (pencere, mağaza) güncellendi
+[A1] yığın 7: 498 tekil olay · kritik ürün 4 · gecikme p95 16 s · 8.2 s
+[A2] yığın 9: 33 (pencere, mağaza) güncellendi
+[A1] yığın 8: 449 tekil olay · kritik ürün 4 · gecikme p95 16 s · 9.1 s
+[A2] yığın 10: 34 (pencere, mağaza) güncellendi
+[A1] yığın 9: 448 tekil olay · kritik ürün 6 · gecikme p95 16 s · 8.9 s
+[A2] yığın 11: 29 (pencere, mağaza) güncellendi
+[A1] yığın 10: 499 tekil olay · kritik ürün 7 · gecikme p95 17 s · 9.0 s
+10:09:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10150 milliseconds
+[A2] yığın 12: 29 (pencere, mağaza) güncellendi
+[A1] yığın 11: 500 tekil olay · kritik ürün 6 · gecikme p95 16 s · 9.0 s
+[A2] yığın 13: 30 (pencere, mağaza) güncellendi
+[A1] yığın 12: 500 tekil olay · kritik ürün 6 · gecikme p95 15 s · 6.6 s
+[A2] yığın 14: 29 (pencere, mağaza) güncellendi
+[A1] yığın 13: 500 tekil olay · kritik ürün 6 · gecikme p95 15 s · 8.2 s
+[A2] yığın 15: 31 (pencere, mağaza) güncellendi
+[A1] yığın 14: 500 tekil olay · kritik ürün 7 · gecikme p95 18 s · 9.1 s
+10:10:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10248 milliseconds
+220 sn doldu, sorgular durduruluyor

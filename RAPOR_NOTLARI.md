@@ -39,3 +39,19 @@ Bu uygulama adımında ölçülenler:
 - `docker compose ps`, Docker Desktop Linux motoruna bağlanamadı (`dockerDesktopLinuxEngine` pipe bulunamadı). Ayrıca yerel Python ortamında `pyspark` modülü kurulu değil.
 
 Bu nedenle gerçek Spark işi, S3 okuma/yazma, Delta tabloları, satır sayıları, karantina miktarı, tekrarların kaldırılması ve çalışma süresi henüz ölçülmedi. Kodun tasarımından beklenen sonuçlar ölçülmüş sonuç gibi raporlanmamalıdır. Docker motoru çalışır durumdayken önce küçük sentetik bir JSONL girdisiyle doğrulama/tekilleştirme sayımları, ardından sağlanan üretici çıktısıyla batch çalıştırması alınmalıdır.
+
+## Aşama 1.6 — dimension ve stok hareketi modeli
+
+Dimension modu `--with-dimensions` ile açıkça etkinleştirilir ve izole output prefix gerektirir. Boyut okuma şemaları CSV’de doğrulanan alanlarla sabitlenmiştir. Ürün (`urun_id`) ve mağaza (`magaza_id`) business key’leri join öncesinde null/duplicate kontrolünden geçer; duplicate key varsa işlem fail-fast olur.
+
+Silver olayları iki LEFT JOIN ile boyutlandırılır. LEFT JOIN, fact kaydının dimension eksikliği nedeniyle düşmesini engeller. Null fact kimliği `missing_*`, boyutta bulunmayan null olmayan kimlik `unmatched_*` olarak ayrı sayılır. Join sonrası satır sayısı Silver sayısına eşitlenmeden çıktı üretilmez. `gold_satis_dim` mevcut Gold ölçülerini ve `kategori`, `marka`, `birim_maliyet`, `sehir`, `metrekare` alanlarını aynı `tarih + magaza_id + urun_id` grain’inde taşır. Ortak toplamlar mevcut Gold ile karşılaştırılır.
+
+`gold_stok_hareketi` için olay sözleşmesi uygulanır: satış `-adet`, iade `+adet`, stok girişi `+adet`. Tablo gün/mağaza/ürün net hareketidir; kapanış bakiyesi değildir. `gold_stok_baslangic` `urun_id` grain’inde kalır. Kaynakta mağaza dağılımı ve snapshot tarihi olmadığı için mağazalara çoğaltma veya tarihli kapanış stoğu hesaplama yapılmaz.
+
+Dimension modu önce bütün run-id prefix’inin mevcut olmadığını doğrular; mevcut prefix’te durur. Quarantine, Silver, Gold ve üç yeni tablo da `errorifexists` ile yazılır. Varsayılan, `--with-dimensions` verilmemiş batch modunda var olan output yolları ve overwrite davranışı korunur. Her deney farklı `_test/bronze-batch/<run-id>` kullanmalıdır.
+
+Fixture doğrulaması: `tests/test_toplu_is_dimensions.py` Spark local DataFrame’leri kullanır; 13 test geçti. Kapsam: tam eşleşme, null ve bilinmeyen kimliklerin ayrı sayaçları, duplicate dimension key ile fail-fast, join satır sayısı/grup koruması, satış/iade/stok girişi işaretleri ve ürün-grain başlangıç stoğu. Bu sonuç yalnız fixture davranışını kanıtlar; gerçek 2 milyon kayıt batch ölçümü değildir. Gerçek batch sonucu, Delta sürümleri ve ölçümleri run-id’ye özgü `kanit/dogrulama/` raporuna ayrıca yazılacaktır.
+
+## Aşama 1.6 ölçülen batch sonucu
+
+Run `r20261211-dimension-efc22394`: 2,000,000 = 1,995,931 geçerli + 4,069 karantina; 4,105 duplicate çıkarıldı ve Silver 1,991,826 oldu. Join öncesi/sonrası Silver sayısı eşit (1,991,826); ürün ve mağaza eşleşmesi 1,991,826, eksik ve unknown key sayaçları sıfır. Base ve dimension Gold 123,623 grup/1,991,826 olay olup ortak metrik assert’leri geçti. Stok net hareketi +7,946,565; başlangıç stoku yalnız ürün grain’inde 500 satırdır, kapanış bakiyesi değildir. Spark işi 83.8 s, submit wall 92.896 s ölçüldü. Tek koşudan p99 veya sürdürülebilir throughput çıkarımı yapılmadı. Ayrıntılı metadata ve kanıt kanit/dogrulama/dimension-batch-r20261211-dimension-efc22394.md içindedir.
