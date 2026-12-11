@@ -1,0 +1,16 @@
+Deney: yeniden
+Özet tablosu: 14 satır / 14 farklı batch_id (eşitse aynı yığın iki kez yazılmamış)
+Sayıma giren tekil olay (A1): 8987  · bunların 30 sn'den geç gelenleri: 415
+Stok hareket tablosundaki olay toplamı: 8987 · net stok hareketi: 41108 · 14 yığın
+Watermark'la atılan satır · a1_stok_yeniden · dedupe: 0
+Watermark'la atılan satır · a2_ciro_yeniden · dedupe: 0
+Watermark'la atılan satır · a2_ciro_yeniden · stateStoreSave: 0
+Üreticinin gönderdiği (tekrarlar hariç): 9000
+Fark (gönderilen − sayılan): 13  → kirli kayıt filtresi + watermark'la atılan + henüz işlenmemiş
+Delta geçmişi (stok_hareket):
+  v9 2026-12-11 10:09:16 WRITE
+  v10 2026-12-11 10:09:24 WRITE
+  v11 2026-12-11 10:09:34 WRITE
+  v12 2026-12-11 10:09:44 WRITE
+  v13 2026-12-11 10:09:57 WRITE
+CIKIS=0

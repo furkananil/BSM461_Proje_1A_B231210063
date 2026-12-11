@@ -1,0 +1,8 @@
+mongo_kritik_urunler: n=1000 p50=0.28 ms p95=0.48 ms p99=0.76 ms max=4.99 ms
+mongo_tek_urun_stok: n=1000 p50=0.20 ms p95=0.36 ms p99=0.51 ms max=0.80 ms
+mongo_magaza_son24_saat_ciro: n=1000 p50=0.32 ms p95=0.68 ms p99=0.99 ms max=5.00 ms
+es_magaza_ciro_toplami_agg: n=1000 p50=2.36 ms p95=3.54 ms p99=5.36 ms max=29.96 ms
+es_kritik_arama: n=1000 p50=2.20 ms p95=3.15 ms p99=4.18 ms max=10.40 ms
+Kritik ürün sayısı: 11 · en düşük 10: [{'urun_id': 50, 'anlik_stok': -30}, {'urun_id': 79, 'anlik_stok': -8}, {'urun_id': 123, 'anlik_stok': 2}, {'urun_id': 43, 'anlik_stok': 9}, {'urun_id': 227, 'anlik_stok': 9}, {'urun_id': 108, 'anlik_stok': 10}, {'urun_id': 112, 'anlik_stok': 10}, {'urun_id': 205, 'anlik_stok': 15}, {'urun_id': 127, 'anlik_stok': 15}, {'urun_id': 164, 'anlik_stok': 18}]
+ES toplama — en yüksek cirolu 5 mağaza: [(11, 5805687.15), (17, 5527410.64), (4, 3740429.55), (18, 3705130.68), (3, 3606893.51)]
+Mongo explain (kritik sorgu): {'stage': 'FETCH', 'inputStage': {'stage': 'IXSCAN', 'keyPattern': {'etiket': 1, 'kritik': 1}, 'indexName': 'etiket_1_kritik_1', 'isMultiKey': False, 'multiKeyPaths': {'etiket': [], 'kritik': []}, 'isUnique': False, 'isSparse': False, 'isPartial': False, 'indexVersion': 2, 'direction': 'forward', 'indexBounds': {'etiket': ['["ana", "ana"]'], 'kritik': ['[true, true]']}}}

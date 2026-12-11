@@ -1,0 +1,3 @@
+ana          olay= 17,972 ciro=   51,367,298.28 TL  kritik= 11  en_dusuk_stok=  -30  net_hareket=  76,646  urun=500
+tekrar       olay= 17,972 ciro=   51,367,297.81 TL  kritik= 11  en_dusuk_stok=  -30  net_hareket=  76,646  urun=500
+500 ürünün anlık stoku: 500 aynı, 0 farklı

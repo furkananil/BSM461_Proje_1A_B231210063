@@ -1,0 +1,16 @@
+=== Delta geçmişi ===
++-------+-------------------+---------+---------+-------------+
+|version|timestamp          |operation|mode     |numOutputRows|
++-------+-------------------+---------+---------+-------------+
+|0      |2026-12-11 15:32:11|WRITE    |Overwrite|2805733      |
+|1      |2026-12-11 15:32:14|WRITE    |Append   |182247       |
++-------+-------------------+---------+---------+-------------+
+
+Delta güncel sürüm satır: 2,987,980
+Delta versionAsOf=0 satır: 2,805,733
+Delta versionAsOf=1 satır: 2,987,980
+Silver satır (referans): 2,987,980
+Delta klasöründeki parquet dosyası (log'da olmayan yarım dosyalar dahil): 92
+Parquet klasörü: 96 dosya · _SUCCESS var mı: False
+Parquet okunamadı: AnalysisException: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+CIKIS=0

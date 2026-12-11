@@ -1,312 +1,121 @@
-# BSM 461 Dönem Projesi — Başlangıç Kiti
+# BSM 461 Dönem Projesi — Şablon 2: Gerçek Zamanlı Satış ve Stok Takibi
 
-Bu kit, dönem projesinde kullanacağınız bütün altyapıyı **tek komutla** bilgisayarınızda ayağa kaldırır:
-olay günlüğü (Kafka), nesne deposu (S3), toplu ve akış işleme (Spark), arama (Elasticsearch), pano (Kibana)
-ve servis deposu örneği (MongoDB).
-Ayrıca dört proje şablonu için **sahte veri üreten** bir üretici ve **doldurmanız gereken iskelet işler** içerir.
+**Grup kodu:** B231210063 · **Şube:** 1A · **Üyeler:** Furkan Anıl Özdemir (B231210063), Muhammed Solmaz (B241306041) · **Ders:** BSM 461 Büyük Veriye Giriş (2026-2027 Güz)
 
-> ⚠️ **Kit projenin iskeleti değil, zeminidir.** "Ortam kurulamadı" mazeretini ortadan kaldırmak için verilir.
-> Mimari kararlar, bileşen seçimi, bölümleme, garanti tasarımı ve analiz **sizindir** ve notlanan da odur.
+Bir mağaza zincirinin satış, iade ve stok girişi olaylarını Kafka'dan alıp Spark Structured Streaming ile
+10 saniyelik yığınlarla işleyen; kritik stoku ve mağaza başına saatlik ciroyu MongoDB, Elasticsearch ve Kibana'ya
+taşıyan; geçmiş veriyi S3 üzerinde Delta tablolarıyla analiz eden uçtan uca hat.
 
----
-
-## 1. Gereksinimler
-
-| | En az | Önerilen |
+| Soru | Tür | Kod |
 |---|---|---|
-| Bellek (RAM) | 8 GB (yalnızca çekirdek kit) | 16 GB |
-| Docker'a ayrılan bellek | **5 GB** (çekirdek kit) | **7 GB** (Elasticsearch, Kibana ve MongoDB ile) |
-| Boş disk | 10 GB | 20 GB |
-| Yazılım | Docker Desktop (Windows / macOS) ya da Docker Engine + Compose (Linux) | — |
-| İnternet | İlk kurulumda imajlar (~3 GB) ve Spark kütüphaneleri (~300 MB) indirilir | — |
+| A1 — Hangi ürünün stoku kritik eşiğin (20) altına düştü? | Akış | `is/akis_satis.py` |
+| A2 — Mağaza başına saatlik ciro ne? | Akış | `is/akis_satis.py` |
+| T1 — Hangi kategoriler/ürünler en çok satıyor ve iade ediliyor? | Toplu | `is/toplu_is.py`, `is/olcum_toplu.py` |
+| T2 — Mağazalar ciro ve m² verimi açısından nasıl karşılaştırılıyor; ciro hangi gün/saatte yoğun? | Toplu | `is/toplu_is.py`, `is/olcum_toplu.py` |
 
-**Docker'a ayrılan bellek** Docker Desktop → *Settings* → *Resources* → *Memory* bölümünden ayarlanır.
-Windows'ta (WSL 2) bu ayar yoktur; WSL varsayılan olarak bilgisayar belleğinin yarısını kullanır — 8 GB'lık bir
-bilgisayarda 4 GB yetmez. `%UserProfile%\.wslconfig` dosyasına şunu yazıp `wsl --shutdown` ile yeniden başlatın:
+Senaryo kartı (`kanit/senaryo.txt`): ortalama 40 olay/s, tepe ×8, uyarı ≤ 30 sn, %5 olay ≤ 30 dk geç,
+hiçbir olay kaybolmamalı, ham veri 30 gün, servis sorgusu p99 ≤ 2000 ms.
 
-```ini
-[wsl2]
-memory=5GB
+## Sıfırdan çalıştırma
+
+Gereksinimler: Docker Desktop (WSL 2), Docker'a en az **7 GB** bellek (ES + Kibana + MongoDB açıkken), ~20 GB boş disk.
+Komutlar deponun kökünde, Windows PowerShell'de çalıştırılır. Linux/macOS karşılıkları aşağıdaki tabloda.
+
+```powershell
+# 0) Altyapı: çekirdek + servis deposu + arama/pano
+docker compose --profile servis --profile pano up -d
+docker compose exec araclar python araclar/dogrula.py          # 5 yeşil tik
+docker compose exec spark spark-submit is/dogrula_spark.py      # 3 yeşil tik
+
+# 1) Toplu veri: 14 gün, 3.000.000 olay -> s3://ham/satis/
+docker compose exec araclar python araclar/uretici.py --grup B231210063 --sablon satis --toplu 3000000 --gun 14
+
+# 2) Deneyler (her adımın çıktısı kanit/ altına yazılır)
+powershell -ExecutionPolicy Bypass -File .\deneyler.ps1 -Adim toplu     # ~1 dk  Silver/Gold/karantina
+powershell -ExecutionPolicy Bypass -File .\deneyler.ps1 -Adim olcum     # ~2 dk  Z2/Z3/Z4/Z5/Z10 + toplu soru sonuçları
+powershell -ExecutionPolicy Bypass -File .\deneyler.ps1 -Adim delta     # ~3 dk  Z7 sürümler + yarıda kesme
+powershell -ExecutionPolicy Bypass -File .\deneyler.ps1 -Adim akis      # ~25 dk Z8 watermark + yeniden başlatma
+powershell -ExecutionPolicy Bypass -File .\deneyler.ps1 -Adim servis    # ~8 dk  Z6 ana akış + servis gecikmesi
+powershell -ExecutionPolicy Bypass -File .\deneyler.ps1 -Adim kirilma   # ~12 dk Z11 Kafka durdurma + tepe yük
+
+# 3) Grafikler ve pano
+docker compose exec araclar bash -c "pip install -q matplotlib && python analiz/grafikler.py"
+docker compose exec araclar python araclar/pano_kur.py
+#    -> http://localhost:5601/app/dashboards#/view/satis-pano
 ```
 
-**Ölçülen bellek kullanımı** (aynı anda, tepe değer; Apple M4, 2026-10-05):
+`akis` adımı `satislar` konusunu 3 bölümle yeniden oluşturur. Aynı anda tek Spark işi çalıştırın (her biri ~1–1,3 GB).
 
-| Durum | Kafka | S3 | Spark | Elasticsearch | Kibana | MongoDB | **Toplam** |
-|---|---|---|---|---|---|---|---|
-| Çekirdek, boşta | 0,5 GB | 0,1 GB | — | | | | **0,7 GB** |
-| Çekirdek, yük altında ¹ | 0,6 GB | 0,4 GB | 2,6 GB | | | | **3,5 GB** |
-| Hepsi açık, boşta | 0,6 GB | 0,2 GB | — | 1,3 GB | 1,0 GB | 0,2 GB | **3,3 GB** |
-| Hepsi açık, yük altında ² | 0,6 GB | 0,4 GB | 2,3 GB | 1,3 GB | 0,9 GB | 0,2 GB | **5,3 GB** |
+**Linux/macOS (bash) karşılıkları** — `deneyler.ps1` her adımda şunları çağırır:
 
-¹ Üretici saniyede 500 olay + akış işi + aynı anda bir toplu iş. ² Buna ek olarak arama örneği 20.000 haber indeksliyor.
+| Adım | Komut |
+|---|---|
+| toplu | `docker compose exec spark spark-submit is/toplu_is.py --input toplu` |
+| olcum | `docker compose exec spark spark-submit is/olcum_toplu.py --ui-bekle 150` (son 150 sn Spark UI: http://localhost:4040) |
+| delta | `spark-submit is/delta_deney.py --mod hazirla`, ardından `--mod yaz-delta` ve `--mod yaz-parquet` (çalışırken `docker compose exec spark pkill -9 -f delta_deney.py`), sonra `--mod incele` |
+| akis | Gateway: `docker compose exec -d araclar python araclar/servis_sink_gateway.py` · iş: `spark-submit is/akis_satis.py --etiket wm35-kart --watermark '35 minutes' --sure-sn 210` · üretici: `python araclar/uretici.py --grup B231210063 --sablon satis --hiz 50 --sure 120 [--gec-orani 0.3]` · mutabakat: `spark-submit is/akis_dogrula.py --etiket wm35-kart --gonderilen 6000` |
+| servis | `spark-submit is/akis_satis.py --etiket ana --sure-sn 420` + üretici `--hiz 50 --sure 360` · `docker compose exec araclar python araclar/servis_olcum.py --etiket ana` |
+| kirilma | akış + üretici çalışırken `docker compose stop kafka`, 60 sn sonra `docker compose start kafka`; tepe yük: üretici `--hiz 320 --sure 120` |
 
-Docker'ın kendisi de yaklaşık 0,5 GB kullanır; önerilen değerler bu yüzden toplamın biraz üstündedir.
-**En çok belleği Spark yer** — her `spark-submit` yaklaşık 1–1,3 GB'lık ayrı bir süreç açar. Belleğiniz azsa
-aynı anda **tek** Spark işi çalıştırın ve kullanmadığınız Kibana'yı kapatın (`docker compose stop kibana`, 1 GB kazandırır).
+**Canlı pano gösterimi:** `PANO_ETIKET=canli` ile pano yeniden üretilir
+(`docker compose exec -e PANO_ETIKET=canli araclar bash -c "python analiz/pano/pano_olustur.py && python araclar/pano_kur.py"`),
+`spark-submit is/akis_satis.py --etiket canli` ve üretici `--hiz 40` çalıştırılır, Kibana'da otomatik yenileme 10 sn yapılır.
 
-**Windows:** Docker Desktop'ı **WSL 2** arka ucuyla kurun. Komutları **PowerShell** ya da **WSL terminali**nde
-çalıştırın. `dogrula.sh` yalnızca WSL ya da Git Bash içinde çalışır; PowerShell'de 4. adımdaki
-`docker compose exec araclar python araclar/dogrula.py` komutunu kullanın.
+## Depo düzeni
 
----
+| Yol | İçerik |
+|---|---|
+| `is/toplu_is.py` | Toplu hat: okuma → doğrulama/karantina → tekilleştirme → Silver → boyut join → Gold (Delta) |
+| `is/olcum_toplu.py` | Ölçümler: JSON↔Parquet ve 3 kodek, sıcak nokta ve tuzlama, broadcast↔sort-merge, shuffle bölümü, kirli veri; T1/T2 sonuçları |
+| `is/akis_satis.py` | Akış hattı: A1 kritik stok (Delta `txnVersion` ile idempotent) + A2 saatlik ciro (1 sa pencere, 35 dk watermark, update) |
+| `is/akis_dogrula.py` | Akış mutabakatı: gönderilen ↔ sayılan ↔ watermark'la atılan, yığın tekilliği |
+| `is/delta_deney.py` | Z7: iki sürüm, zaman yolculuğu, yarıda kesilen yazma (Delta ↔ çıplak Parquet) |
+| `araclar/servis_sink_gateway.py` | Akış işinden MongoDB/ES'e idempotent upsert (sabit `_id`) |
+| `araclar/servis_olcum.py` | Z6: servis deposu erişim desenleri, p50/p95/p99 |
+| `araclar/pano_kur.py`, `analiz/pano/` | Z9: Kibana panosu (12 Vega-Lite paneli) ve kurulumu |
+| `analiz/grafikler.py`, `analiz/veri/`, `analiz/grafikler/` | Z10: toplu soru sonuçları ve grafikler |
+| `deneyler.ps1` | Bütün deneylerin otomasyonu |
+| `kanit/` | Ham çıktılar: `olcumler_toplu.csv`, `olcumler.csv`, `explain-*.txt`, `spark-ui-*.png`, `pano*.png`, `ortam.png`, `akis/`, `batch/`, `kirilma-deneyi/` |
 
-## 2. Kurulum — beş adım
+## Kanıt dizini (bileşen → dosya)
 
-```bash
-# 1) Kit klasörüne girin
-cd kit
+| Bileşen | Kanıt |
+|---|---|
+| Z1 ölçek | `kanit/olcumler_toplu.csv` (`json_boyut`, `parquet_zstd_boyut`) |
+| Z2 biçim/kodek, pushdown | `kanit/olcumler_toplu.csv` (Z2 satırları), `kanit/explain-pushdown.txt` |
+| Z3 sıcak nokta, idempotentlik | `kanit/olcumler_toplu.csv` (Z3), `analiz/veri/urun_yogunluk_ilk10.csv` |
+| Z4 dosya düzeni | `kanit/olcumler_toplu.csv` (Z4) |
+| Z5 toplu hat ve performans kararı | `kanit/batch/toplu-*.log`, `kanit/explain-1.txt`, `kanit/explain-2.txt`, `kanit/spark-ui-*.png` |
+| Z6 servis deposu | `kanit/servis-olcum.txt` |
+| Z7 Delta | `kanit/batch/delta-*.log` |
+| Z8 akış | `kanit/akis/*-dogrulama.txt`, `*-ilerleme.jsonl`, `*-yigin.jsonl`, `konu-tanimi.txt` |
+| Z9 pano | `kanit/pano.png`, `kanit/pano-2.png`, `kanit/pano-3.png` |
+| Z10 veri kalitesi ve grafikler | `kanit/olcumler_toplu.csv` (Z10), `analiz/grafikler/*.png` |
+| Z11 kırılma | `kanit/kirilma-deneyi/`, `kanit/akis/k-*`, `kanit/akis/yeniden-*` |
 
-# 2) Çekirdeği başlatın (ilk seferde imajlar indirilir: 5–15 dakika)
-docker compose up -d
+## Altyapı
 
-# 3) Kapsayıcıların durumuna bakın — kafka ve s3 "healthy" olmalı
-docker compose ps
-
-# 4) Doğrulayın (≈10 saniye)
-./dogrula.sh
-
-# 5) Spark tarafını da doğrulayın (ilk seferde kütüphaneler indirilir: 3–7 dakika)
-./dogrula.sh --tam
-```
-
-Beklenen çıktı:
-
-```
-  ✅  Kafka  · yaz → oku                             yazılan mesaj geri okundu
-  ✅  S3     · kovalar ve yaz → oku                  kovalar: ham, islenmis, tablolar · yaz/oku çalışıyor
-  ✅  DuckDB · s3:// üzerinden Parquet               DuckDB s3:// üzerinden Parquet yazdı ve okudu (1 satır)
-  ➖  Elasticsearch (yalnızca --profile arama ile)   kapalı — açmak için: docker compose --profile arama up -d
-  ➖  MongoDB (yalnızca --profile servis ile)        kapalı — açmak için: docker compose --profile servis up -d
-
-  🎉 Çekirdek kit çalışıyor.
-
-✅ Spark → S3 Parquet yazdı ve okudu (1000 satır)
-✅ Delta Lake: 2 sürüm · zaman yolculuğu (sürüm 0) 1000 satır
-✅ Spark → Kafka okudu ('kit-dogrulama' konusunda 1 mesaj)
-🎉 Spark tarafı çalışıyor.
-```
-
-🔴 **Bu çıktının ekran görüntüsü, proje raporunuzun ekinde istenir** ("Ek: ortam kanıtı").
-
----
-
-## 3. Kitte ne var?
-
-| Servis | Ne işe yarar | Bilgisayarınızdan adresi | Hafta |
-|---|---|---|---|
-| `kafka` | Olay günlüğü — Kafka 4.0, ZooKeeper'sız (KRaft), tek düğüm | `localhost:9092` | H10 |
-| `s3` | S3 uyumlu nesne deposu (SeaweedFS); kovalar `ham`, `islenmis`, `tablolar` | `http://localhost:8333` | H4 |
-| `spark` | Spark 3.5 tezgâhı: toplu ve akış işleri buradan çalışır; Kafka, S3 ve Delta Lake hazır | Spark UI: `http://localhost:4040` (iş çalışırken) | H6, H7, H9, H11 |
-| `araclar` | Python araçları: veri üretici, doğrulama, DuckDB, arama örneği | — | — |
-| `elasticsearch` | Arama ve log analitiği (`--profile arama`) | `http://localhost:9200` | H8 |
-| `kibana` | Pano (`--profile pano`, isteğe bağlı; Elasticsearch'i de açar — Kibana yalnızca oradaki veriyi gösterir) | `http://localhost:5601` | H8 |
-| `mongo` | Servis deposu örneği: MongoDB 7 (`--profile servis`, isteğe bağlı) | `mongodb://localhost:27017` | H8 |
-
-**S3 erişim bilgileri** (yalnızca yerel geliştirme için): anahtar `bsm461`, gizli anahtar `bsm461-gizli`.
-
-### Dosyalar
-
-```
-kit/
-├── docker-compose.yml        bütün servisler
-├── spark-defaults.conf       Spark'ın Kafka / S3 / Delta ayarları (her işe kendiliğinden uygulanır)
-├── log4j2.properties         Spark'ın ekrana yazdığı günlükleri kısar
-├── dogrula.sh                ortam denetimi
-├── bin/spark-submit          spark-submit'in sessiz hâli: kütüphane yükleme iletilerini gizler (süzülmemiş çıktı: /opt/spark/bin/spark-submit)
-├── araclar/
-│   ├── uretici.py            ⭐ dört şablon için sahte veri — akış (Kafka) ya da toplu (S3)
-│   ├── senaryo.py            grubunuzun senaryo kartı (gerçek sistem koşulları)
-│   ├── grup.py               grup kodundan veri ayarlarını ve senaryoyu türetir
-│   ├── arama_ornek.py        Elasticsearch: Türkçe analizörlü indeks + arama + toplama
-│   ├── dogrula.py            dogrula.sh'nin çalıştırdığı denemeler
-│   ├── kova_kur.py           S3 kovalarını oluşturur (kendiliğinden çalışır)
-│   ├── ortak.py              adresler ve şablon tanımları
-│   └── Dockerfile, s3.json   araç imajı ve S3 kimlik bilgileri
-└── is/
-    ├── toplu_is.py           ⭐ TOPLU HAT İSKELETİ — ham JSON → Parquet → Delta → sorgu + explain()
-    ├── akis_iskelet.py       ⭐ AKIŞ HATTI İSKELETİ — Kafka → pencere + watermark → çıktı
-    └── dogrula_spark.py      Spark denemesi (dogrula.sh --tam)
-```
-
-⭐ işaretli dosyalar **çalışır hâlde** gelir, ama içlerindeki `TODO` satırları sizin işinizdir.
-
----
-
-## 4. Veri üretici
-
-> 🔑 **Önce grup kodunuz:** üç üyenin öğrenci numaralarından **en küçüğü** (ör. `B231210001`). Üreticiyi her zaman
-> `--grup <kodunuz>` ile çalıştırın: veriniz ve senaryonuz bu koddan türetilir, başka gruplarınkinden farklıdır.
-> Aynı kod her seferinde **aynı veriyi** üretir. `--grup` vermezseniz yalnızca deneme amaçlı ÖRNEK veri üretilir.
->
-> ```bash
-> docker compose exec araclar python araclar/senaryo.py --grup <kodunuz> --sablon <şablon>   # senaryo kartınız
-> ```
-
-Dört şablonun her biri için gerçekçi olaylar üretir. **Bilerek kusurlu** veri üretir; çünkü gerçek veri öyledir
-ve raporunuzda bu kusurları ele almanız beklenir.
-Ayrıca veride gerçek sistemlerdeki gibi **desenler** vardır (saate ve güne bağlı değişimler, ani olaylar);
-bunları kodda değil, **verinizde** gösterin — her bulgu bir sorgu ve bir ölçümle desteklenmeli. Satış şablonunda toplu üretim, ürünlerin başlangıç stoğunu
-`s3://ham/satis_baslangic_stok.csv` dosyasına da yazar.
-
-**Boyut tabloları.** Toplu üretim, olaylarla birleştirmeniz (join) için küçük tabloları da yazar:
-
-| Şablon | Dosya (`s3://ham/boyut/<şablon>/`) | Join anahtarı | Sütunlar |
-|---|---|---|---|
-| `log` | `ip_bilgisi.csv` (2.000 satır) | `ip` | ulke, kurum_turu |
-| `satis` | `urunler.csv` (500) · `magazalar.csv` (20) | `urun_id` · `magaza_id` | kategori, marka, birim_maliyet · sehir, metrekare |
-| `iot` | `sensorler.csv` (200) | `sensor_id` | bolge, model, kurulum_yili |
-| `haber` | `kaynaklar.csv` (6) | `kaynak` | tur, sehir, kurulus_yili |
-
-**Üretici ayarları (akış).** Varsayılan `acks=all` ve idempotent üreticidir. Denemek için `--acks 0|1|all` ve
-`--idempotent-kapali` (idempotent üretici yalnızca `acks=all` ile çalışır; başka değerde kendiliğinden kapanır).
-
-```bash
-# Akış: Kafka'ya sürekli olay (Ctrl+C ile durur)
-docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon log
-docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon iot --hiz 200 --sure 120
-
-# Toplu: S3'e geçmiş günlerin verisi (o şablonun eski ham verisi önce silinir; üstüne eklemek için --ekle)
-docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon satis --toplu 2000000 --gun 14
-
-# Tüm seçenekler
-docker compose exec araclar python araclar/uretici.py --help
-```
-
-| Şablon | Kafka konusu | Anahtar | Alanlar |
-|---|---|---|---|
-| `log` | `web-loglari` | `ip` | olay_zamani, ip, yontem, yol, durum, bayt, sure_ms, ajan |
-| `satis` | `satislar` | `urun_id` | olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur |
-| `iot` | `sensorler` | `sensor_id` | olay_zamani, sensor_id, bolge, sicaklik, nem, titresim |
-| `haber` | `haberler` | `kaynak` | olay_zamani, haber_id, kaynak, kategori, baslik, metin |
-
-**Bilerek konan kusurlar:**
-
-| Kusur | Varsayılan | Değiştirmek için | Hangi haftayla ilgili |
-|---|---|---|---|
-| **Çarpık anahtar:** birkaç anahtar olayların çoğunu üretir | hep açık | — | H3 sıcak nokta, H7 çarpıklık |
-| **Geç olay** (yalnızca akışta): `olay_zamani` gönderildiği andan birkaç dakika önce | senaryo kartınızdaki oran ve gecikme | `--gec-orani 0.2` · `--gec-en-fazla-dk 10` | H11 watermark |
-| **Tekrar:** aynı olay iki kez gönderilir (akışta) ya da yazılır (toplu) | %0,2 | `--tekrar-orani` | H10–H11 teslim garantisi, H3 idempotentlik |
-| **Kirli kayıt:** eksik alan ya da boş değer | %0,2 | `--kirli-orani` | H4–H7 temizleme (Z10) |
-
-Aynı grup kodu her çalıştırmada **aynı** veriyi üretir; ölçümlerinizi karşılaştırmak için ayrıca bir şey yapmanız gerekmez.
-
-> ℹ️ Akışta üreticinin yazdığı "gönderilen" sayısına tekrar eden olaylar **dahil değildir**; Kafka'daki ve
-> çıktınızdaki olay sayısı bu yüzden biraz fazla çıkabilir.
-
----
-
-## 5. İşleri çalıştırmak
-
-```bash
-# Toplu üretim ve batch işleme (Şablon 2 / satış)
-docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon satis --toplu 2000000 --gun 14
-docker compose exec spark spark-submit is/toplu_is.py --input toplu
-
-# Akış Bronze arşivini aynı Silver/Gold tablolarına yeniden işleme
-docker compose exec spark spark-submit is/toplu_is.py --input bronze
-
-# Akış hattı (iki ayrı terminal)
-docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon iot --hiz 50
-docker compose exec spark spark-submit is/akis_iskelet.py --sablon iot
-#   çıktıyı S3'e yazmak için:  ... akis_iskelet.py --sablon iot --cikti s3
-
-# Arama (şablon 1 ve 4)
-docker compose --profile arama up -d
-docker compose exec araclar python araclar/arama_ornek.py --sorgu "ihracatımızdan"
-
-# Servis deposu örneği (MongoDB) — Python'dan pymongo ile: mongodb://mongo:27017
-docker compose --profile servis up -d
-
-# DuckDB ile S3'teki Parquet'i sorgulamak (araclar kapsayıcısında Python)
-docker compose exec araclar python -c "import duckdb; c=duckdb.connect(); c.execute(\"INSTALL httpfs; LOAD httpfs; SET s3_endpoint='s3:8333'; SET s3_use_ssl=false; SET s3_url_style='path'; SET s3_access_key_id='bsm461'; SET s3_secret_access_key='bsm461-gizli'; SET s3_region='us-east-1'\"); print(c.sql(\"SELECT durum, count(*) FROM 's3://islenmis/log/*/*.parquet' GROUP BY 1 ORDER BY 2 DESC\"))"
-```
-
-### Satış hattı: üretim kipleri ve ortak tablolar
-
-Toplu (`--toplu`) ve akış üreticisi kipleri **ayrı üretim çalıştırmalarıdır**; aynı üretici çalıştırmasının eşzamanlı kipleri değildir. Toplu üretici `s3://ham/satis/` alanını temizleyip yeniden yazabilir. Akıştan arşivlenen ham olaylar `s3://islenmis/bronze_akis/satis/` altında, checkpoint ise ayrı olarak `s3://islenmis/_checkpoint/satis/` altında tutulmalıdır.
-
-```mermaid
-flowchart LR
-  BP[Sağlanan üretici: --toplu] --> RAW[s3://ham/satis/]
-  SP[Sağlanan üretici: akış] --> K[Kafka satislar]
-  K --> SS[Spark Structured Streaming]
-  SS --> BR[s3://islenmis/bronze_akis/satis/ · ham olay arşivi]
-  SS --> CP[s3://islenmis/_checkpoint/satis/ · checkpoint]
-  RAW --> B[is/toplu_is.py --input toplu]
-  BR --> R[is/toplu_is.py --input bronze]
-  B --> Q[s3://islenmis/karantina/satis/]
-  R --> Q
-  B --> SI[Ortak Silver Delta]
-  R --> SI
-  SI --> GO[Ortak Gold Delta]
-```
-
-Her batch çalıştırması seçilen kaynağı aynı doğrulama, karantina ve tekilleştirme adımlarından geçirir; başarılı çalışmada ortak `s3://tablolar/satis/silver` ve `s3://tablolar/satis/gold` Delta hedeflerini o girdinin tam görüntüsüyle yeniden yazar. Böylece Bronze arşivini seçmek geçmiş akış olaylarının yeniden işlenmesidir. `--input` zorunludur ve yalnızca `toplu` veya `bronze` kabul eder.
-
-İzole test için `--input bronze --bronze-path s3a://islenmis/_test/bronze-batch/<run-id>/bronze/ --output-prefix s3a://tablolar/_test/bronze-batch/<run-id>` kullanın. `--output-prefix` yalnızca bu `_test` kökünde bir run-id kabul eder; karantina, Silver ve Gold çıktıları bu kökün altına yazılır. Bu seçenek verilmezse yukarıdaki üretim hedefleri varsayılan olarak korunur.
-
-**Streaming Bronze:** Satış olaylarının ham Kafka kaydını, `--cikti bronze` seçeneği `s3://islenmis/bronze_akis/satis/` altına Parquet olarak ekler. Payload baytları (`raw_value`) aynen saklanır; çözümlenmiş metin kopyasıyla birlikte topic, partition, offset, Kafka timestamp türü ve arşiv zamanı tutulur. Checkpoint ayrı olarak `s3://islenmis/_checkpoint/satis/` altındadır. Bu akış çıktısı Silver/Gold tablolarına yazmaz. `--cikti s3` seçeneği pencere agregalarını eski `s3://islenmis/akis/<şablon>/` yoluna yazmaya devam eder.
-
-Satış Bronze arşivini çalıştırmak için `docker compose exec spark spark-submit is/akis_iskelet.py --sablon satis --cikti bronze` komutunu kullanın. İlk başlangıçta geçmiş Kafka kayıtlarını da almak isterseniz taze checkpoint ile `--starting-offsets earliest` seçin; normal başlama varsayılanı `latest` değeridir. `--tek-sefer`, mevcut mesajları işleyip çıkan sınırlı doğrulama kipidir. `--konu`, `--bronze-yolu` ve `--checkpoint-yolu` seçenekleri yalıtılmış doğrulama için alternatif topic ve yollar seçmeye imkân verir.
-
-Kendi dosyalarınızı `kit/is/` ya da `kit/` altındaki herhangi bir klasöre koyun; kapsayıcılar `kit/` klasörünü
-`/kit` olarak görür. Bilgisayarınızda düzenlediğiniz dosya anında kapsayıcının içinde de değişir.
-
-**Spark UI:** bir iş çalışırken `http://localhost:4040` adresini açın. Aşama, görev süresi dağılımı ve shuffle
-boyutu burada görünür (H7). İş bitince arayüz de kapanır.
-
----
-
-## 6. Durdurmak ve temizlemek
-
-```bash
-docker compose stop                                   # durdur, sonra "docker compose start" ile devam
-docker compose --profile arama --profile pano --profile servis down      # kapsayıcıları kaldır — VERİ DURUR
-docker compose --profile arama --profile pano --profile servis down -v   # kapsayıcıları ve BÜTÜN VERİYİ sil (geri alınamaz)
-```
-
----
-
-## 7. Sık karşılaşılan sorunlar
-
-| Belirti | Neden | Çözüm |
+| Bileşen | Sürüm | Adres |
 |---|---|---|
-| `Cannot connect to the Docker daemon` | Docker Desktop kapalı | Docker Desktop'ı açın, simgesi "running" olana kadar bekleyin |
-| `port is already allocated` (9092, 8333, 9200, 5601, 4040, 27017) | Bilgisayarınızda başka bir program o portu kullanıyor | O programı kapatın ya da `docker-compose.yml`'de `"9092:9092"` gibi satırların **sol** tarafını değiştirin |
-| Kafka ya da Elasticsearch hemen kapanıyor, günlükte `SIGILL` | Apple **M4** işlemcili Mac'lerde Docker içindeki Java'nın bilinen sorunu | Kit bu sorunu `-XX:UseSVE=0` ayarıyla zaten çözüyor. `docker-compose.yml`'deki `JAVA_TOOL_OPTIONS` / `CLI_JAVA_OPTS` satırlarını silmeyin |
-| Elasticsearch `exited (137)` | Docker'a ayrılan bellek yetmiyor | Docker'ın belleğini 7 GB'a çıkarın ya da Kibana'yı açmayın |
-| `dogrula.sh: /bin/bash^M: bad interpreter` | Dosya Windows satır sonlarıyla kaydedilmiş | Dosyayı LF satır sonuyla kaydedin, ya da `docker compose exec araclar python araclar/dogrula.py` kullanın |
-| Spark ilk çalıştırmada uzun süre bekliyor | Kütüphaneler indiriliyor (~300 MB) | Bir kez olur; sonra önbellekten gelir |
-| Spark: `No writable volumes` / `Status Code: 500` S3 hatası | S3 diski dolu | `docker system df` ile yer açın; gerekirse `down -v` (veri silinir) |
-| Akış işi hiçbir şey yazmıyor | Üretici çalışmıyor ya da konu adı yanlış | Üreticinin çalıştığı terminale bakın; `--sablon` iki tarafta aynı olmalı |
-| Pencere sonuçları "eksik" | Watermark geç olayları atıyor | Bu bir hata değil, **sizin karar vermeniz gereken** ödünleşim (H11) |
+| Kafka (KRaft, tek düğüm) | 4.0.0 | `localhost:9092` (kapsayıcı içinden `kafka:29092`) |
+| S3 (SeaweedFS) | 4.48 | `localhost:8333` · kovalar: `ham`, `islenmis`, `tablolar` |
+| Spark + Delta Lake | 3.5.3 + 3.2.1 | Spark UI `http://localhost:4040` (iş çalışırken) |
+| MongoDB | 7.0 | `localhost:27017` · veritabanı `bsm461` |
+| Elasticsearch | 8.15.3 | `http://localhost:9200` |
+| Kibana | 8.15.3 | `http://localhost:5601` |
 
+Bellek: her `spark-submit` ~1–1,3 GB'lık ayrı bir süreç açar; aynı anda tek Spark işi çalıştırın.
+Kibana kullanılmıyorsa `docker compose stop kibana` ~1 GB kazandırır.
 
----
+## Durdurmak ve temizlemek
 
-## 8. Bilinçli sadeleştirmeler — raporunuzda tartışın
-
-Kit **tek bilgisayarda** çalışmak için sadeleştirildi. Gerçek bir sistemde bunların hepsi farklıdır, ve
-"Bu sistem nerede kırılır?" bölümünüz için iyi başlangıç noktalarıdır:
-
-- Kafka **tek düğüm, tek kopya** (`replication factor = 1`): düğüm ölürse veri gider. Üretimde 3 olur (H3, H10).
-- S3 **tek düğüm**: çoğaltma yok (H3, H4).
-- Spark `local[*]` kipinde: sürücü ve yürütücüler aynı süreçte; gerçek küme yok (H6).
-- Elasticsearch **tek düğüm, replika 0**: küme sarı ya da yeşil görünür, ama kopyası yoktur (H8, H3).
-- Güvenlik **kapalı**: şifre ve TLS yok. Asla internete açık bir makinede böyle çalıştırmayın.
-
-### İzole MongoDB ve Elasticsearch streaming sink deneyi
-
-Akış işi, test topic’ini Spark Structured Streaming ile okuyup ayrı `bsm461-test-*` hedeflerine yazabilir. `araclar/servis_sink_gateway.py` yalnızca dahili Docker ağına açılan test gateway’idir; MongoDB `bsm461_test` veritabanındaki run-specific koleksiyona, Elasticsearch run-specific index’e topic/partition/offset kaynaklı deterministic ID ile upsert yapar. Her sink kendi checkpoint’ini kullanır. Sink hata verirse Spark batch’i yeniden dener; aynı ID ile tekrar yazım kayıtları çoğaltmaz. Gateway yalnızca `bsm461-test-*` hedef adlarına izin verir.
-
-```bash
-# MongoDB ve Elasticsearch'i açın; Kibana bu sink deneyi için gerekli değildir.
-docker compose --profile arama --profile servis up -d elasticsearch mongo
-
-# Araçlar konteynerindeki dahili gateway'i başlatın.
-docker compose exec -d araclar python /kit/araclar/servis_sink_gateway.py
-
-# Her sink için benzersiz run-id hedefi ve ayrı checkpoint kullanın.
-docker compose exec spark spark-submit is/akis_iskelet.py --sablon satis --cikti mongo --konu <test-topic> --starting-offsets earliest --tek-sefer --hedef bsm461-test-<run-id> --checkpoint-yolu s3a://islenmis/_test/streaming/<run-id>/checkpoint-mongo/
-docker compose exec spark spark-submit is/akis_iskelet.py --sablon satis --cikti elasticsearch --konu <test-topic> --starting-offsets earliest --tek-sefer --hedef bsm461-test-<run-id> --checkpoint-yolu s3a://islenmis/_test/streaming/<run-id>/checkpoint-elasticsearch/
+```powershell
+docker compose stop                                                       # durdur; "docker compose start" ile devam
+docker compose --profile arama --profile pano --profile servis down       # kapsayıcıları kaldır, veri durur
+docker compose --profile arama --profile pano --profile servis down -v    # kapsayıcıları ve BÜTÜN VERİYİ sil (geri alınamaz)
 ```
+
+## Rapor ve teslim
+
+Rapor ve sunum PDF olarak SABIS'e yüklenir. Rapordaki her sayı `kanit/` altındaki bir dosyadan gelir (yukarıdaki kanıt dizini).
+Teslim etiketi: `teslim` — `git rev-parse teslim` çıktısı raporun kapağındadır.

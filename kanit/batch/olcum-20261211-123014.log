@@ -1,0 +1,110 @@
+[Z10] ham_satir = 2000000 satır  
+[Z10] kirli_bozuk_json = 0 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_olay_zamani_eksik = 0 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_siparis_id_eksik = 689 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_magaza_id_eksik = 628 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_urun_id_eksik = 696 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_adet_eksik_veya_gecersiz = 688 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_birim_fiyat_eksik_veya_gecersiz = 658 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_tur_eksik_veya_gecersiz = 710 satır  kurallar örtüşebilir; toplam değil
+[Z10] kirli_en_az_bir_kusur = 4069 satır  kurallar örtüşebilir; toplam değil
+09:30:39 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:39 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:39 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:40 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+[Z3/Z10] birebir_tekrar_eden_satir = 4108 satır  tüm alanları aynı olan fazladan kopya
+[Z3] siparis_id_tekrar_fazlasi = 4796 satır  null siparis_id'ler tek değer sayılır
+09:30:46 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:46 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:46 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+09:30:46 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+[Z3] idempotentlik_satis_adedi_tekilsiz = 5395816 adet  
+[Z3] idempotentlik_satis_adedi_tekil = 5384700 adet  fark=11116 adet stoktan fazladan düşerdi
+[Z2] json_boyut = 307921023 bayt  14 dosya
+[Z4] ham_json_dosya_sayisi = 14 dosya  ort 22.0 MB
+[Z2] sorgu_json_ort = 1.787 s (n=3) tekil=2.747;1.378;1.237 std=0.681
+09:30:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+09:30:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+09:30:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+09:30:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+09:30:56 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+09:30:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+09:30:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+09:30:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+09:30:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+[Z2] parquet_snappy_boyut = 35319502 bayt  16 dosya; JSON/Parquet oranı=8.72x
+[Z2] parquet_snappy_yazma = 9.632 s (n=1) 
+[Z2] sorgu_parquet_snappy_ort = 0.533 s (n=3) tekil=0.897;0.327;0.376 std=0.258
+[Z2] parquet_zstd_boyut = 22346551 bayt  16 dosya; JSON/Parquet oranı=13.78x
+[Z2] parquet_zstd_yazma = 4.355 s (n=1) 
+[Z2] sorgu_parquet_zstd_ort = 0.221 s (n=3) tekil=0.237;0.214;0.211 std=0.012
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+09:31:12 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+[Z2] parquet_gzip_boyut = 25466073 bayt  16 dosya; JSON/Parquet oranı=12.09x
+[Z2] parquet_gzip_yazma = 5.346 s (n=1) 
+[Z2] sorgu_parquet_gzip_ort = 0.336 s (n=3) tekil=0.277;0.337;0.392 std=0.047
+[Z4] silver_parquet_dosya = 336 dosya  ort 0.34 MB; toplam 112.8 MB
+[Z4] silver_ozyinelemeli_listeleme = 0.074 s (n=1) 339 nesne
+[Z3] aday_urun_id_en_buyuk_anahtar_payi = 20.171 %  
+[Z3] aday_urun_id_8bolum_max_bolu_ort = 2.833 oran  
+[Z3] aday_magaza_id_en_buyuk_anahtar_payi = 10.744 %  
+[Z3] aday_magaza_id_8bolum_max_bolu_ort = 1.751 oran  
+[Z3] aday_tarih_en_buyuk_anahtar_payi = 10.368 %  
+[Z3] aday_tarih_8bolum_max_bolu_ort = 1.646 oran  
+[Z3] aday_siparis_id_en_buyuk_anahtar_payi = 0.000 %  
+[Z3] aday_siparis_id_8bolum_max_bolu_ort = 1.003 oran  
+[Z3] urun_id_tuzlu4_8bolum_max_bolu_ort = 1.569 oran  
+→ analiz/veri/urun_yogunluk_ilk10.csv (10 satır)
+[Z5] join_broadcast_ort = 0.977 s (n=3) tekil=0.945;0.996;0.989 std=0.023
+[Z5] join_sortmerge_ort = 2.540 s (n=3) tekil=3.126;2.501;1.992 std=0.464
+[Z5] join_hizlanma = 2.60 x  sortmerge_ort / broadcast_ort
+[Z5] shuffle_partitions_200_ort = 0.914 s (n=3) tekil=0.971;0.830;0.941 std=0.061
+[Z5] shuffle_partitions_8_ort = 0.796 s (n=3) tekil=0.805;0.773;0.809 std=0.016
+→ analiz/veri/t1_kategori.csv (8 satır)
+→ analiz/veri/t1_en_cok_satan_urun.csv (15 satır)
+→ analiz/veri/t2_magaza.csv (20 satır)
+→ analiz/veri/t2_saat_gun_deseni.csv (98 satır)
+→ analiz/veri/t2_gunluk_magaza_ciro.csv (280 satır)
+[genel] olcum_toplu_toplam_sure = 87.6 s (n=1) spark.sql.shuffle.partitions=8; driver 1g; veri=s3a://ham/satis/
+✓ ölçümler bitti → kanit/olcumler_toplu.csv
+Spark UI açık: http://localhost:4040 — 150 sn sonra kapanacak. Jobs, Stages ve bir aşamanın 'Summary Metrics' (görev süresi dağılımı) ekranını kaydedin.
+CIKIS=0

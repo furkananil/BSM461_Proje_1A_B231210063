@@ -1,0 +1,22 @@
+Aşama 1.6 CLI help
+TIME=
+2026-12-11T00:09:59.4243759+03:00
+COMMAND=docker compose -p bsm461-lab-r20261210a05e1 -f compose.isolated.yml exec -T spark spark-submit is/toplu_is.py --help
+usage: toplu_is.py [-h] --input {toplu,bronze} [--bronze-path BRONZE_PATH]
+                   [--output-prefix OUTPUT_PREFIX] [--with-dimensions]
+
+Parametreli batch ve yeniden işleme hattı.
+
+options:
+  -h, --help            show this help message and exit
+  --input {toplu,bronze}
+                        toplu: ham/satis; bronze: islenmis/bronze_akis/satis
+  --bronze-path BRONZE_PATH
+                        bronze girdisinin yolu (varsayılan:
+                        s3a://islenmis/bronze_akis/satis/)
+  --output-prefix OUTPUT_PREFIX
+                        izole test çıktısı; yalnızca
+                        s3a://tablolar/_test/bronze-batch/<run-id> kabul
+                        edilir
+  --with-dimensions     boş ve benzersiz test prefix'ine dimension Gold ve
+                        stok tablolarını ekle

@@ -1,0 +1,16 @@
+Deney: k-kafka
+Özet tablosu: 6 satır / 6 farklı batch_id (eşitse aynı yığın iki kez yazılmamış)
+Sayıma giren tekil olay (A1): 2899  · bunların 30 sn'den geç gelenleri: 131
+Stok hareket tablosundaki olay toplamı: 2899 · net stok hareketi: 11898 · 6 yığın
+Watermark'la atılan satır · a1_stok_k-kafka · dedupe: 0
+Watermark'la atılan satır · a2_ciro_k-kafka · dedupe: 0
+Watermark'la atılan satır · a2_ciro_k-kafka · stateStoreSave: 0
+Üreticinin gönderdiği (tekrarlar hariç): 9000
+Fark (gönderilen − sayılan): 6101  → kirli kayıt filtresi + watermark'la atılan + henüz işlenmemiş
+Delta geçmişi (stok_hareket):
+  v1 2026-12-11 10:46:16 WRITE
+  v2 2026-12-11 10:46:27 WRITE
+  v3 2026-12-11 10:46:35 WRITE
+  v4 2026-12-11 10:46:46 WRITE
+  v5 2026-12-11 10:46:54 WRITE
+CIKIS=0

@@ -1,0 +1,4 @@
+TIME=2026-12-11T00:09:59.8141823+03:00
+URL=http://127.0.0.1:14040/api/v1/applications
+RESULT=UNAVAILABLE
+ERROR=An error occurred while sending the request.

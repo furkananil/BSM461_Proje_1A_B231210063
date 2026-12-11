@@ -1,0 +1,16 @@
+Deney: wm35-gec30
+Özet tablosu: 13 satır / 13 farklı batch_id (eşitse aynı yığın iki kez yazılmamış)
+Sayıma giren tekil olay (A1): 5989  · bunların 30 sn'den geç gelenleri: 1839
+Stok hareket tablosundaki olay toplamı: 5989 · net stok hareketi: 22202 · 13 yığın
+Watermark'la atılan satır · a1_stok_wm35-gec30 · dedupe: 0
+Watermark'la atılan satır · a2_ciro_wm35-gec30 · dedupe: 0
+Watermark'la atılan satır · a2_ciro_wm35-gec30 · stateStoreSave: 0
+Üreticinin gönderdiği (tekrarlar hariç): 6000
+Fark (gönderilen − sayılan): 11  → kirli kayıt filtresi + watermark'la atılan + henüz işlenmemiş
+Delta geçmişi (stok_hareket):
+  v8 2026-12-11 09:55:45 WRITE
+  v9 2026-12-11 09:55:56 WRITE
+  v10 2026-12-11 09:56:06 WRITE
+  v11 2026-12-11 09:56:16 WRITE
+  v12 2026-12-11 09:56:26 WRITE
+CIKIS=0

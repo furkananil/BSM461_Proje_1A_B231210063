@@ -1,0 +1,86 @@
+Başlangıç stoğu: 500 ürün
+10:18:52 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+10:18:53 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+AKIS_BASLADI · etiket=ana · watermark=35 minutes · pencere=1 hour · tetik=10 seconds
+Checkpoint: s3a://islenmis/_checkpoint/akis_satis/ana · Delta: s3a://tablolar/satis/akis/ana
+[A2] yığın 1: 23 (pencere, mağaza) güncellendi
+[A1] yığın 1: 500 tekil olay · kritik ürün 0 · gecikme p95 19 s · 13.0 s
+10:19:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 14292 milliseconds
+[A2] yığın 2: 25 (pencere, mağaza) güncellendi
+[A1] yığın 2: 699 tekil olay · kritik ürün 1 · gecikme p95 21 s · 10.2 s
+10:19:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10376 milliseconds
+[A2] yığın 3: 28 (pencere, mağaza) güncellendi
+[A1] yığın 3: 550 tekil olay · kritik ürün 1 · gecikme p95 15 s · 8.0 s
+[A2] yığın 4: 26 (pencere, mağaza) güncellendi
+[A1] yığın 4: 400 tekil olay · kritik ürün 4 · gecikme p95 12 s · 7.3 s
+[A2] yığın 5: 27 (pencere, mağaza) güncellendi
+[A1] yığın 5: 350 tekil olay · kritik ürün 2 · gecikme p95 13 s · 8.6 s
+[A1] yığın 6: 500 tekil olay · kritik ürün 0 · gecikme p95 14 s · 7.1 s
+[A2] yığın 6: 24 (pencere, mağaza) güncellendi
+[A1] yığın 7: 498 tekil olay · kritik ürün 2 · gecikme p95 14 s · 7.3 s
+[A2] yığın 7: 25 (pencere, mağaza) güncellendi
+[A2] yığın 8: 23 (pencere, mağaza) güncellendi
+[A1] yığın 8: 499 tekil olay · kritik ürün 3 · gecikme p95 17 s · 9.3 s
+10:20:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10497 milliseconds
+[A2] yığın 9: 26 (pencere, mağaza) güncellendi
+[A1] yığın 9: 548 tekil olay · kritik ürün 3 · gecikme p95 15 s · 7.3 s
+[A2] yığın 10: 27 (pencere, mağaza) güncellendi
+[A1] yığın 10: 449 tekil olay · kritik ürün 3 · gecikme p95 14 s · 7.3 s
+[A2] yığın 11: 28 (pencere, mağaza) güncellendi
+[A1] yığın 11: 500 tekil olay · kritik ürün 3 · gecikme p95 18 s · 11.7 s
+10:21:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 11840 milliseconds
+[A2] yığın 12: 28 (pencere, mağaza) güncellendi
+[A1] yığın 12: 596 tekil olay · kritik ürün 5 · gecikme p95 18 s · 8.7 s
+[A2] yığın 13: 28 (pencere, mağaza) güncellendi
+[A1] yığın 13: 449 tekil olay · kritik ürün 6 · gecikme p95 15 s · 9.3 s
+[A2] yığın 14: 25 (pencere, mağaza) güncellendi
+[A1] yığın 14: 449 tekil olay · kritik ürün 7 · gecikme p95 15 s · 8.4 s
+[A2] yığın 15: 24 (pencere, mağaza) güncellendi
+[A1] yığın 15: 500 tekil olay · kritik ürün 6 · gecikme p95 14 s · 7.2 s
+[A2] yığın 16: 25 (pencere, mağaza) güncellendi
+[A1] yığın 16: 500 tekil olay · kritik ürün 6 · gecikme p95 15 s · 8.1 s
+[A2] yığın 17: 23 (pencere, mağaza) güncellendi
+[A1] yığın 17: 500 tekil olay · kritik ürün 6 · gecikme p95 17 s · 7.9 s
+[A2] yığın 18: 28 (pencere, mağaza) güncellendi
+[A1] yığın 18: 500 tekil olay · kritik ürün 7 · gecikme p95 17 s · 9.2 s
+[A2] yığın 19: 25 (pencere, mağaza) güncellendi
+[A1] yığın 19: 500 tekil olay · kritik ürün 9 · gecikme p95 17 s · 8.1 s
+[A2] yığın 20: 26 (pencere, mağaza) güncellendi
+[A1] yığın 20: 499 tekil olay · kritik ürün 8 · gecikme p95 17 s · 9.2 s
+[A2] yığın 21: 28 (pencere, mağaza) güncellendi
+[A1] yığın 21: 499 tekil olay · kritik ürün 9 · gecikme p95 19 s · 11.3 s
+10:22:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 12423 milliseconds
+[A2] yığın 22: 26 (pencere, mağaza) güncellendi
+[A1] yığın 22: 599 tekil olay · kritik ürün 9 · gecikme p95 17 s · 7.0 s
+[A2] yığın 23: 22 (pencere, mağaza) güncellendi
+[A1] yığın 23: 399 tekil olay · kritik ürün 9 · gecikme p95 16 s · 9.0 s
+10:23:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10123 milliseconds
+[A2] yığın 24: 25 (pencere, mağaza) güncellendi
+[A1] yığın 24: 498 tekil olay · kritik ürün 10 · gecikme p95 17 s · 9.1 s
+[A2] yığın 25: 22 (pencere, mağaza) güncellendi
+[A1] yığın 25: 499 tekil olay · kritik ürün 11 · gecikme p95 16 s · 8.2 s
+[A2] yığın 26: 25 (pencere, mağaza) güncellendi
+[A1] yığın 26: 499 tekil olay · kritik ürün 11 · gecikme p95 17 s · 9.4 s
+[A2] yığın 27: 24 (pencere, mağaza) güncellendi
+[A1] yığın 27: 500 tekil olay · kritik ürün 12 · gecikme p95 17 s · 9.3 s
+[A2] yığın 28: 25 (pencere, mağaza) güncellendi
+[A1] yığın 28: 499 tekil olay · kritik ürün 12 · gecikme p95 17 s · 8.2 s
+[A2] yığın 29: 29 (pencere, mağaza) güncellendi
+[A1] yığın 29: 500 tekil olay · kritik ürün 12 · gecikme p95 16 s · 8.3 s
+[A2] yığın 30: 25 (pencere, mağaza) güncellendi
+[A1] yığın 30: 499 tekil olay · kritik ürün 13 · gecikme p95 18 s · 9.1 s
+10:24:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10262 milliseconds
+[A2] yığın 31: 24 (pencere, mağaza) güncellendi
+[A1] yığın 31: 498 tekil olay · kritik ürün 11 · gecikme p95 17 s · 10.3 s
+10:24:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10383 milliseconds
+[A2] yığın 32: 25 (pencere, mağaza) güncellendi
+[A1] yığın 32: 498 tekil olay · kritik ürün 11 · gecikme p95 17 s · 9.3 s
+[A2] yığın 33: 24 (pencere, mağaza) güncellendi
+[A1] yığın 33: 500 tekil olay · kritik ürün 11 · gecikme p95 16 s · 8.5 s
+[A2] yığın 34: 24 (pencere, mağaza) güncellendi
+[A1] yığın 34: 500 tekil olay · kritik ürün 11 · gecikme p95 17 s · 8.4 s
+[A2] yığın 35: 24 (pencere, mağaza) güncellendi
+[A1] yığın 35: 499 tekil olay · kritik ürün 11 · gecikme p95 15 s · 8.4 s
+[A2] yığın 36: 27 (pencere, mağaza) güncellendi
+[A1] yığın 36: 500 tekil olay · kritik ürün 11 · gecikme p95 16 s · 8.4 s
+420 sn doldu, sorgular durduruluyor

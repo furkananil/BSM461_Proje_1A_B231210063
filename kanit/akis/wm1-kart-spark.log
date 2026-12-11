@@ -1,0 +1,33 @@
+Başlangıç stoğu: 500 ürün
+09:58:11 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+09:58:12 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+AKIS_BASLADI · etiket=wm1-kart · watermark=1 minute · pencere=1 hour · tetik=10 seconds
+Checkpoint: s3a://islenmis/_checkpoint/akis_satis/wm1-kart · Delta: s3a://tablolar/satis/akis/wm1-kart
+[A2] yığın 1: 20 (pencere, mağaza) güncellendi
+[A1] yığın 1: 550 tekil olay · kritik ürün 0 · gecikme p95 19 s · 12.7 s
+09:58:54 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 14009 milliseconds
+[A2] yığın 2: 20 (pencere, mağaza) güncellendi
+[A1] yığın 2: 699 tekil olay · kritik ürün 0 · gecikme p95 18 s · 6.8 s
+[A2] yığın 3: 20 (pencere, mağaza) güncellendi
+[A1] yığın 3: 335 tekil olay · kritik ürün 1 · gecikme p95 13 s · 9.3 s
+[A2] yığın 4: 20 (pencere, mağaza) güncellendi
+[A1] yığın 4: 434 tekil olay · kritik ürün 2 · gecikme p95 15 s · 8.7 s
+[A2] yığın 5: 20 (pencere, mağaza) güncellendi
+[A1] yığın 5: 473 tekil olay · kritik ürün 2 · gecikme p95 16 s · 8.6 s
+[A2] yığın 6: 20 (pencere, mağaza) güncellendi
+[A1] yığın 6: 475 tekil olay · kritik ürün 0 · gecikme p95 16 s · 7.6 s
+[A2] yığın 7: 20 (pencere, mağaza) güncellendi
+[A1] yığın 7: 480 tekil olay · kritik ürün 1 · gecikme p95 15 s · 6.5 s
+[A2] yığın 8: 20 (pencere, mağaza) güncellendi
+[A1] yığın 8: 484 tekil olay · kritik ürün 3 · gecikme p95 17 s · 8.9 s
+10:00:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10064 milliseconds
+[A2] yığın 9: 20 (pencere, mağaza) güncellendi
+[A1] yığın 9: 474 tekil olay · kritik ürün 2 · gecikme p95 16 s · 8.7 s
+[A2] yığın 10: 21 (pencere, mağaza) güncellendi
+[A1] yığın 10: 473 tekil olay · kritik ürün 3 · gecikme p95 16 s · 8.6 s
+[A2] yığın 11: 22 (pencere, mağaza) güncellendi
+[A1] yığın 11: 478 tekil olay · kritik ürün 4 · gecikme p95 16 s · 9.9 s
+10:00:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10186 milliseconds
+[A2] yığın 12: 20 (pencere, mağaza) güncellendi
+[A1] yığın 12: 424 tekil olay · kritik ürün 4 · gecikme p95 15 s · 8.0 s
+210 sn doldu, sorgular durduruluyor

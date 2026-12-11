@@ -1,0 +1,34 @@
+Başlangıç stoğu: 500 ürün
+10:51:44 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+10:51:44 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+AKIS_BASLADI · etiket=k-tepe · watermark=35 minutes · pencere=1 hour · tetik=10 seconds
+Checkpoint: s3a://islenmis/_checkpoint/akis_satis/k-tepe · Delta: s3a://tablolar/satis/akis/k-tepe
+[A2] yığın 1: 20 (pencere, mağaza) güncellendi
+[A1] yığın 1: 2239 tekil olay · kritik ürün 4 · gecikme p95 15 s · 11.8 s
+10:52:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 13073 milliseconds
+[A2] yığın 2: 20 (pencere, mağaza) güncellendi
+[A1] yığın 2: 4149 tekil olay · kritik ürün 6 · gecikme p95 18 s · 8.1 s
+[A2] yığın 3: 20 (pencere, mağaza) güncellendi
+[A1] yığın 3: 2879 tekil olay · kritik ürün 8 · gecikme p95 14 s · 8.3 s
+[A2] yığın 4: 20 (pencere, mağaza) güncellendi
+[A1] yığın 4: 2556 tekil olay · kritik ürün 10 · gecikme p95 14 s · 8.0 s
+[A2] yığın 5: 20 (pencere, mağaza) güncellendi
+[A1] yığın 5: 3194 tekil olay · kritik ürün 13 · gecikme p95 12 s · 5.1 s
+[A1] yığın 6: 3194 tekil olay · kritik ürün 11 · gecikme p95 14 s · 7.0 s
+[A2] yığın 6: 20 (pencere, mağaza) güncellendi
+[A2] yığın 7: 20 (pencere, mağaza) güncellendi
+[A1] yığın 7: 3192 tekil olay · kritik ürün 12 · gecikme p95 13 s · 5.8 s
+[A2] yığın 8: 20 (pencere, mağaza) güncellendi
+[A1] yığın 8: 3196 tekil olay · kritik ürün 10 · gecikme p95 17 s · 9.2 s
+10:53:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 10411 milliseconds
+[A2] yığın 9: 20 (pencere, mağaza) güncellendi
+[A1] yığın 9: 3195 tekil olay · kritik ürün 14 · gecikme p95 17 s · 8.6 s
+[A2] yığın 10: 20 (pencere, mağaza) güncellendi
+[A1] yığın 10: 3196 tekil olay · kritik ürün 15 · gecikme p95 15 s · 7.0 s
+[A2] yığın 11: 20 (pencere, mağaza) güncellendi
+[A1] yığın 11: 3195 tekil olay · kritik ürün 15 · gecikme p95 15 s · 8.1 s
+[A2] yığın 12: 20 (pencere, mağaza) güncellendi
+[A1] yığın 12: 3197 tekil olay · kritik ürün 14 · gecikme p95 16 s · 7.7 s
+[A2] yığın 13: 20 (pencere, mağaza) güncellendi
+[A1] yığın 13: 957 tekil olay · kritik ürün 14 · gecikme p95 17 s · 9.2 s
+200 sn doldu, sorgular durduruluyor
